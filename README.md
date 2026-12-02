@@ -63,6 +63,142 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 
 **Stored in** the `reminders` table (create it once with [`reminders.sql`](reminders.sql)): `remind_at` is the scheduled time (the next occurrence for repeats), `snooze_until` overrides it while snoozed, `anchor = 'due'` with `anchor_days` / `anchor_time` links it to the task's due date, `fired_at` is when it last notified. If the table is missing, the rest of the app works as before and the Reminders page says how to add it.
 
+## Roadmap
+
+These features are planned but not built yet. When one ships, remove it here and add a Changelog entry.
+
+### 1. Edit tracked time
+
+- Change the **start and end time** of any time entry, from a timer or added by hand. You can do it from the task's time list or the Reports timeline.
+- While you edit, the new duration updates. An end before the start is refused, and you get a warning if the entry overlaps another one.
+- Change the start time of the **running** timer, for when you forgot to start it.
+- Split an entry in two, or delete it.
+- Each edit is written to the task's activity, for example "Time edited: 10:00–11:30 → 10:15–11:30".
+- **Stored:** `time_entries.started_at` and `ended_at` are updated in place, with an `edited_at` column added.
+
+### 2. Shared projects and assignees
+
+You share a **project**, not single tasks. Everyone on a shared project uses the same statuses. The owner sees every task in it. What members see depends on the project's visibility setting, and by default it's only the tasks they created or are assigned to. Your views and settings stay your own.
+
+**What's shared**
+- **Members:** the owner creates a project and adds people by email. They need a WorkTrack account.
+- **Statuses:** the project has one status list, used by every task in it and seen the same by everyone. Your personal projects keep your own statuses.
+- **Assignees:** a task gets a list of people, chosen from the project's members. **Assigned to me** works as a filter in your own views.
+- **Time:** each person logs their own time on the tasks they can see.
+
+**Project visibility** (the owner sets it in the project's settings, like a CRM module's default sharing)
+
+| Setting | What members get on tasks they didn't create and aren't assigned to |
+|---|---|
+| **Own and assigned** (default) | Nothing: those tasks are hidden |
+| **Everyone can view** | Read-only access |
+| **Everyone can edit** | Full access, the same as on their own tasks |
+
+Changing the setting applies to every task in the project straight away.
+
+**Read-only sharing**
+- **Viewer members:** when you add someone to a project, you choose **Editor** (the default) or **Viewer**. A viewer sees the same tasks an editor would under the project's visibility setting, but read-only everywhere, even on tasks they're assigned to. A viewer can't create tasks.
+- **Sharing one task read-only:** from a task's **Share** menu, add a project member as a viewer without assigning them. This is how you show a task to someone when the visibility is *Own and assigned*. It's listed on the task as **Viewers**, separate from **Assignees**.
+- **What read-only means:**
+  - You can see the task, its subtasks, comments, activity and time, and you get its updates.
+  - You can add comments, but you can't edit other fields, change the status, log time or start the timer on it.
+  - Fields show as locked. The task is left out of bulk edits and moves, and status automations don't fire for you on it.
+
+**Who sees which tasks**
+- **Owner:** every task in the project, with full access, including subtasks, comments, activity and time, and its updates.
+- **Member:** tasks they created or are assigned to, with full access (read-only for a viewer member). Tasks shared with them read-only. Other tasks, as the project's visibility setting allows. Assigning someone shows them the task, and unassigning them takes that access away again, unless they created the task or another rule still covers it.
+- **More than one rule:** when several rules apply to the same task, the one that gives the most access wins. The exception is a viewer member, who never gets more than read-only.
+- **Subtasks:** you get the same access to a subtask as to its parent, unless a rule on the subtask itself gives you more. When you can see a subtask but not its parent, the parent's title shows as a read-only breadcrumb.
+- **Relationships:** a link to a task you can't see shows as "a task you can't see", without its title.
+- **Reports:** the owner can see everyone's time on the project. A member sees everyone's time on the tasks they can see, including read-only ones.
+- **Assignee picker:** every member can see the project's member list, so they can assign one another.
+
+**What stays per person:** saved views, filters, grouping and layout, appearance, automations, reminders, the timer and Reports.
+
+**What stays private:** tasks outside a shared project.
+
+**Who can do what**
+- **Owner:** edits the project, its statuses and its visibility setting, adds and removes members, changes a member between Editor and Viewer, and deletes the project.
+- **Editor members:** create tasks, and edit, comment on and log time to the tasks they have full access to. They can share a task they have full access to read-only with another member.
+- **Viewer members:** read and comment only.
+- **Removing a member:** they lose access, but their time and comments stay on the tasks, and they're removed as assignees. The tasks they created stay in the project, visible to the owner.
+
+**Notifications:** you're told when someone assigns you, comments on a task you're on, or changes its status. They show in an inbox next to the reminders bell.
+
+**Edge cases**
+- **Moving a task into or out of a shared project:** see item 3.
+- **Automations:** your rules can name statuses that a shared project doesn't have. Rules match statuses by name, and a rule can be limited to one project.
+- **Boards across projects:** different projects can have different statuses. Columns are grouped by status name, or you limit the board to one project.
+
+**What has to change underneath**
+1. **Projects get their own table.** Today projects and statuses are lists inside each person's `settings` row, and a task names its project as text.
+   - New `projects` table: `id`, `owner_id`, `name`, `statuses`, `visibility` (`own` | `view` | `edit`).
+   - New `project_members` table: `project_id`, `user_id`, `role` (`editor` | `viewer`).
+   - New `profiles` table: `id`, `email`, `name`, so members can be shown and invited.
+   - `settings.projects` and `settings.statuses` move there once, on upgrade.
+2. **Tasks get a `project_id` and new access rules.** Tasks are keyed by `(user_id, id)`, and each person can read only their own rows. A `task_access` table (`task_id`, `user_id`, `level`: `assignee` | `viewer`) holds both assignees and read-only shares.
+   - Reading and writing get separate rules, worked out by one database function, `task_access_level(task, user)`, which returns `none`, `view` or `edit`.
+   - The **read** rule on `tasks` allows anything above `none`.
+   - The **update** rule allows only `edit`. **Insert** needs an editor member or the owner. **Delete** needs the owner or the task's creator.
+   - `comments` can be added with `view` or `edit`. `time_entries` and `activity` follow the task: they can be read with `view` and written with `edit`.
+   - The function also applies the subtask rule (access to a parent covers its subtasks) and the viewer-member limit.
+   - Every row keeps the `user_id` of the person who created it.
+3. **Saving changes from whole snapshots to single rows.** This is the biggest piece, and it has to come first.
+   - Today the app diffs everything it loaded against what it last saved. It writes every changed row with the signed-in user's id, and deletes any row that is missing locally.
+   - Once data is shared, one person's stale tab would delete or overwrite other people's rows and take them over.
+   - Saves have to send only what this person changed, and other people's changes arrive through Supabase Realtime, without a refresh.
+   - This also fixes the current problem of an open tab overwriting newer edits, for example ones made with `wt`.
+4. **Migration:** a one-time SQL file, like `reminders.sql`.
+
+### 3. Move tasks to another project
+
+- **What you can move:**
+  - one task, from its detail panel;
+  - several tasks, by selecting them in a list or board;
+  - every task in a project at once, from the project's ⋯ menu in Settings → Projects.
+- **Subtasks go with their parent.** A subtask moved on its own leaves its parent and becomes a top-level task in the new project.
+- **Statuses are matched before anything moves.** If the target project has a different status list, a preview shows each status beside the one it will become. Statuses are matched by name, otherwise set to the first open status, and you can change any of them in the preview.
+- **What moves with the task:** comments, activity, time entries, relationships and reminders. The task's activity records the move, for example "Moved from Website to Mobile app".
+- **Shared projects (item 2):**
+  - Moving a task into a shared project shows it to that project's owner and to its assignees.
+  - Moving a task out removes it from their view. You're asked to confirm first, and only the owner or the task's creator can do it.
+  - Assignees who aren't members of the target project are removed, and the preview lists them.
+- **Emptying a project:** after you move all its tasks out, you're offered the option to delete the project.
+- **Undo:** a toast after the move undoes the whole batch.
+- **`wt`:** `wt move <id…> --project <name>`, with the same status matching. It shows a dry run unless you pass `--apply`.
+
+### 4. More ideas
+
+**Time**
+- Forgotten-timer guard: when a timer has run past a set number of hours, or past midnight, you're asked whether to trim it.
+- A weekly timesheet: a grid of tasks by days, with the hours editable in place.
+- Estimate against actual time, on the task and in Reports.
+- Billable time and an hourly rate per project, with billable totals in Reports.
+
+**Tasks**
+- Recurring tasks, for example every Monday or on the 1st of each month.
+- Checklists inside a task.
+- Attachments, stored in Supabase Storage.
+- @mentions in comments, once projects can be shared.
+- Bulk edit: select several tasks and change their status, project, due date or assignee together.
+- Task templates.
+- A trash: deleted tasks stay restorable for 30 days.
+
+**Views**
+- A calendar view by due date.
+- A **Today** view: due today, overdue, and the task whose timer is running.
+- Search that also covers comments.
+
+**Data and reliability**
+- Don't save default settings when loading settings returns nothing, so a failed load can't overwrite your real settings.
+- Restore from the JSON export.
+- A CSV import for other trackers in the app, built from the ClickUp importer.
+- Keep edits queued while offline and save them once you're back online.
+
+**Reach**
+- A phone layout, and installing WorkTrack as an app (PWA).
+- A calendar feed (ICS) of due dates and reminders.
+
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
