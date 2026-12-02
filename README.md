@@ -51,9 +51,9 @@ New accounts also get a **Paused** status.
 
 ## Reminders
 
-Open **Reminders** in the sidebar, press **R**, or use the Reminders section of a task's detail panel.
+Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder** field in its detail panel (or press **R** while the panel is open).
 
-- **General or task-linked.** A task reminder with no title of its own shows the task's name.
+- **General or task-linked.** A task has **one live reminder**: setting a new one, from the task panel or the Reminders page, replaces it. A task reminder with no title of its own shows the task's name.
 - **When:** presets (in 30 min, in 1 hour, this evening, tomorrow 9 am, next Monday 9 am) or any date and time. From a task you can also pick *On due date, 9 am* or *1 day before due*; these follow the due date when it moves.
 - **Repeat:** daily, weekdays, weekly or monthly. **Done** on a repeating reminder moves it to the next time.
 - **When it's due:** a desktop notification (once you allow them), a short chime (can be turned off), a card in the corner with Snooze (10 min / 1 h / tomorrow 9 am) and Done, a red count on the bell in the top bar and in the sidebar, and the count in the tab title.
@@ -81,6 +81,17 @@ Add an entry here with every change: the date, what changed for users, and anyth
   - **List settings and saved views** have two new keys. `dates` holds the date filters other than due, for example `{ closedOn: 'last7' }`. `not` holds the inverted fields, for example `{ status: true }`. `due` also accepts the new presets and `range:FROM:TO`. Views saved before this change read as having neither.
   - **Column settings:** `settings.views.<view>.show` lists the columns that are off by default and have been turned on.
   - **Older copies of the page** ignore the new keys and columns. On a `due` value they don't know (a new preset or a range), they show every task. Because they ignore `not`, they read an "is not" filter as "is".
+- New tasks made while a "Project is not" filter is on go to the first other project, so they stay in view.
+
+### 2026-12-02: New tasks are due today (`due-today`)
+- A task created with **New task**, **T**, a board column's **New task** or the quick switcher starts with today as its due date. Change or clear it in the task panel. Subtasks and `wt add` are unchanged (no due date unless given).
+
+### 2026-12-01: `wt` gets the timer, status rules and relationships (`r6-cli-timer`)
+- **Timer:** `wt timer`, `wt timer start <id>`, `pause`, `resume`, `stop` and `stop-at HH:MM|off`, with one timer at a time and the daily stop, as in the app.
+- **Status rules:** `wt status` and the timer commands run the rules from Settings > Automations and print what a rule did. A closed status always stops the timer.
+- **Relationships:** `wt link <id> <other> [--blocks | --waiting-on]` and `wt unlink` write the same activity rows as the task drawer, and `wt show` lists them.
+- **Also new:** `wt search`, `wt edit`, `wt delete`, `wt list --due`, and `--description`, `--start-date`, `--due` and `--url` on `wt add` and `wt edit`.
+- No change to the app or to storage. Tests cover the timer, rule and relationship logic (`npm test` in `cli/`).
 
 ### 2026-12-01: New look (`r5-new-look`)
 - **Colours:** a neutral base with one ink-blue accent for buttons, selection, filter chips and focus rings, in light and dark. The purple is gone.
@@ -100,6 +111,10 @@ Add an entry here with every change: the date, what changed for users, and anyth
 - **Filter chips** replace the five filter dropdowns and the Show closed checkbox. **+ Filter** adds Status, Priority, Project, Tag, Due date or Hide closed tasks; each chip opens to edit and ✕ removes it.
 - Saved views also appear in the sidebar under **Views**, and in the quick switcher as "Open view: …".
 - **Stored as** `settings.auto.savedViews` = `[{ id, name, state: { q, status, priority, project, tag, due, showDone, group, sorts, subMode, layout } }]`, synced with your account. Older copies of the page and `wt` keep the key when they save. The open view and All tasks' filters are kept per browser in `wt-prefs` (`view`, `allState`).
+### 2026-12-01: One reminder per task, set from the task panel (`task-reminder`)
+- The task drawer's Reminders section is replaced by a **Reminder** field under the dates. It opens a picker with due-date presets, quick times, a custom date and time, repeat and a note, plus Update and Remove. **R** in an open task opens it.
+- A task now has at most one pending reminder. Setting another (from the panel or the Reminders page) replaces it; the Reminders page says so before you save.
+- No change to how reminders are stored.
 
 ### 2026-12-01: Reminders (`reminders`)
 - New **Reminders** page, bell in the top bar, **R** shortcut, a Reminders section in the task drawer, a bell on list rows and board cards, and quick-switcher actions (*Go to Reminders*, *New reminder*).
@@ -133,7 +148,7 @@ Add an entry here with every change: the date, what changed for users, and anyth
   - The "Timer runs" status flag is removed.
   - The old `pauseTo` and `stopTo` settings become rules that start turned off, and the daily stop is turned off.
   - A Paused status that already exists is kept.
-- **CLI:** the `wt timer` commands and the rule handling live in the author's local copy of `wt` for now. The `cli/` folder in this repo has no timer commands, so this change doesn't affect it.
+- **CLI:** the `wt timer` commands and the rule handling were added to `cli/` later (`r6-cli-timer`, above).
 
 ### 2026-12-01: Task relationships (PR #4)
 - Related to, Blocks and Waiting on links, set from the task drawer.
