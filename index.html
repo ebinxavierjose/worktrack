@@ -104,7 +104,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vt:hover{color:var(--txt)}.vt.on{color:var(--txt);font-weight:600;border-bottom-color:var(--acc)}
 .vt .n{font-size:calc(11px*var(--fs));color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
 .vt.add{color:var(--mut);gap:5px}.vt.add:hover{color:var(--acc2)}
-.vt:focus-visible,.fx:focus-visible,.fchip summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:5px}
+.vt:focus-visible,.fx:focus-visible,.fchip summary:focus-visible,.fnot button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:5px}
 .vt-dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .vb-in{border:1px solid var(--acc);border-radius:5px;padding:2px 6px;width:calc(150px*var(--fs));background:var(--surface);outline:none;font-weight:500}
 .vb-act{display:flex;align-items:center;gap:6px;padding-bottom:6px;flex:none}
@@ -128,6 +128,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dd summary::-webkit-details-marker{display:none}.dd summary::after{content:" ▾";color:var(--mut)}
 .dd-menu{position:absolute;top:110%;left:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px;min-width:180px}
 .dd-menu label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;cursor:pointer}.dd-menu label:hover{background:var(--hover2)}
+.fchip .dd-menu{max-height:min(70vh,560px);overflow:auto;min-width:200px}
+.fnot{display:flex;margin:2px 2px 6px}.fnot button{flex:1;padding:4px 10px;white-space:nowrap}
+.dd-menu .dr{display:flex;flex-wrap:wrap;gap:6px 8px;padding:8px 6px 2px;margin-top:6px;border-top:1px solid var(--line)}.dr-h{width:100%;font-size:calc(11px*var(--fs));color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+.dd-menu .dr label{flex:1 1 120px;flex-direction:column;align-items:stretch;gap:3px;padding:0;cursor:default;font-size:calc(11.5px*var(--fs));color:var(--mut)}.dd-menu .dr label:hover{background:none}.dr input{color:var(--txt);min-width:0}.dr input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--at1)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 /* list */
 .group{margin-bottom:18px}
@@ -530,7 +534,7 @@ const S={
  auto:{on:true,from:'s1',to:'s2',rules:[{id:'r1',on:true,when:'start',from:'s1',to:'s2'},{id:'r4',on:false,when:'start',from:'s6',to:'s2'},{id:'r2',on:false,when:'pause',from:'s2',to:'s6'},{id:'r3',on:false,when:'daily',from:'',to:'s6'}],stopOn:false,stopAt:'19:00'},
  sbc:false,editTitle:null,reminders:[],rf:{title:'',note:'',at:null,repeat:'none',taskId:'',edit:null,anchor:null},rconf:null,remShowDone:false,remSound:true,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
- list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
+ list:{q:'',status:[],priority:[],project:'',tag:'',due:'',dates:{},not:{},showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
  report:{preset:'7d',from:'',to:'',mode:'task',expanded:{},toStatus:[],
    types:{status:true,comment_add:true,comment_edit:true,comment_delete:true,field:true,time:true,created:true}},
 };
@@ -539,7 +543,15 @@ const st=id=>S.statuses.find(s=>s.id===id)||{id,name:'(deleted)',color:'#999',do
 const pr=id=>S.priorities.find(p=>p.id===id)||S.priorities[4];
 const task=id=>S.tasks.find(t=>t.id===id);
 const isDone=t=>st(t.status).done;
-function log(t,e){e.id=uuid();e.at=e.at||now();t.activity.push(e);t.updated=e.at;}
+/* Closed date, stored in tasks.closed_at (t.closedAt; null while open). log() sets it on every status change.
+   syncClosed() repairs it before each save and after load, for changes made without it: the CLI, an older copy of the page,
+   or tasks closed before the column existed. Its source is the activity log: the last move from an open status into a closed one. */
+function closedMove(t){let c=null;for(const e of t.activity)if(e.type==='status'&&st(e.to).done&&!st(e.from).done&&(c==null||e.at>c))c=e.at;return c;}
+function syncClosed(t){if(!isDone(t)){t.closedAt=null;return;}const m=closedMove(t);
+ if(m&&(!t.closedAt||m>t.closedAt))t.closedAt=m;else if(!t.closedAt){const ev=t.activity.filter(e=>e.type==='status');t.closedAt=ev.length?Math.max(...ev.map(e=>e.at)):t.updated;}}
+function closedAt(t){if(!isDone(t))return null;if(!t.closedAt)syncClosed(t);return t.closedAt;}
+function log(t,e){e.id=uuid();e.at=e.at||now();t.activity.push(e);t.updated=e.at;
+ if(e.type==='status')t.closedAt=st(e.to).done?(st(e.from).done&&t.closedAt?t.closedAt:e.at):null;}
 
 /* ---------- time math ---------- */
 function entries(t){const a=[...t.time];const tm=S.timer;if(tm.taskId===t.id&&tm.running)a.push({start:tm.segStart,end:now(),live:true});return a;}
@@ -671,7 +683,7 @@ function setEntryNote(id,eid,v){task(id).time.find(e=>e.id===eid).note=v;schedul
 /* ---------- navigation ---------- */
 function go(v){S.view=v;sbMenu(false);render();}
 function sbMenu(o){const a=document.querySelector('.app');if(!a)return;a.classList.toggle('sbm',!!o);const b=$('.sb-menu');if(b)b.setAttribute('aria-expanded',String(!!o));if(o)setTimeout(()=>$('#sb a.on,#sb a')?.focus(),50);}
-function goProject(i){S.view='list';const p=S.projects[i],was=!S.list.view&&S.list.project===p;toAllTasks();S.list.project=was?'':p;savePrefs();render();}
+function goProject(i){S.view='list';const p=S.projects[i],was=!S.list.view&&S.list.project===p&&!notOn('project');toAllTasks();S.list.project=was?'':p;setNotFlag('project',false);savePrefs();render();}
 function openTask(id){if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();}
 function closeTask(){S.open=null;S.full=false;renderDrawer();if($('#listBody'))renderListBody();}
 function render(){renderSidebar();renderTop();renderMain();renderDrawer();scheduleSave();}
@@ -686,7 +698,7 @@ function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err)
  <a class="${v==='reports'?'on':''}" title="Reports" onclick="go('reports')">${I.chart}<span class="lbl">Reports</span></a>
  <a class="${v==='settings'?'on':''}" title="Settings" onclick="go('settings')">${I.gear}<span class="lbl">Settings</span></a>
  <div class="sb-h">Projects</div>
- ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&!S.list.view&&S.list.project===p?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
+ ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&!S.list.view&&S.list.project===p&&!notOn('project')?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
  ${svs().length?`<div class="sb-h">Views</div>${svs().map(x=>`<a class="sub ${v==='list'&&S.list.view===x.id?'on':''}" onclick="S.view='list';selectView('${x.id}')">${I.flt}<span class="lbl">${esc(x.name)}</span><span class="cnt">${countFor(x.state)}</span></a>`).join('')}`:''}
  <div class="sb-foot"><div class="row" style="justify-content:space-between;gap:4px"><div id="sync"></div><button class="sb-tg" title="Switch to ${curTheme()==='dark'?'light':'dark'} mode" onclick="quickTheme()">${curTheme()==='dark'?I.sun:I.moon}</button></div><div class="ft" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SY.user?SY.user.email:'')}</div><a class="ft" style="padding:4px 0;color:var(--acc2)" onclick="signOut()">Sign out</a></div>`;}
 function renderTop(){updateTab();const tm=S.timer;let h;
@@ -708,16 +720,18 @@ function renderTop(){updateTab();const tm=S.timer;let h;
 const allTags=()=>[...new Set(S.tasks.flatMap(t=>t.tags))].sort();
 /* ---------- saved views (settings.auto.savedViews, synced) and filter chips ---------- */
 // A view stores these list settings. All tasks keeps its own copy in prefs (allState) while a saved view is open.
-const VIEW_KEYS=['q','status','priority','project','tag','due','showDone','group','sorts','subMode','layout'];
+const VIEW_KEYS=['q','status','priority','project','tag','due','dates','not','showDone','group','sorts','subMode','layout'];
+// Views saved before date filters and "is not" have no dates / not keys: they mean none.
+const NEWKEYS=()=>({dates:{},not:{}});
 // Read without writing: an account with no views keeps no savedViews key, so loading never triggers a settings save.
 const svs=()=>Array.isArray(S.auto.savedViews)?S.auto.savedViews:[];
 // Apply fn to every stored list state (saved views and All tasks' copy), e.g. after a project rename.
 function eachState(fn){svs().forEach(x=>x.state&&fn(x.state));if(S.list.allState)fn(S.list.allState);}
 const svOf=id=>svs().find(x=>x.id===id);
 const viewState=(L=S.list)=>JSON.parse(JSON.stringify(Object.fromEntries(VIEW_KEYS.map(k=>[k,L[k]]))));
-const sameState=(a,b)=>JSON.stringify(viewState(a))===JSON.stringify(viewState({...viewState(S.list),...b}));
-const countFor=st=>filtered({...viewState(S.list),...st},1).length;
-function setState(st){const base={q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',layout:S.list.layout};
+const sameState=(a,b)=>JSON.stringify(viewState(a))===JSON.stringify(viewState({...viewState(S.list),...NEWKEYS(),...b}));
+const countFor=st=>filtered({...viewState(S.list),...NEWKEYS(),...st},1).length;
+function setState(st){const base={q:'',status:[],priority:[],project:'',tag:'',due:'',dates:{},not:{},showDone:true,group:'status',sorts:[],subMode:'nested',layout:S.list.layout};
  Object.assign(S.list,base,JSON.parse(JSON.stringify(st||{})));}
 function toAllTasks(){if(!S.list.view)return;S.list.view='';setState(S.list.allState);}
 function selectView(id){const L=S.list;if(id===L.view){render();return;}
@@ -725,7 +739,7 @@ function selectView(id){const L=S.list;if(id===L.view){render();return;}
  if(!id){toAllTasks();}else{const x=svOf(id);if(!x)return;L.view=id;setState(x.state);}
  VB.edit=null;PEND=null;cleanFilters();S.editTitle=null;render();}
 const viewDirty=()=>{const x=S.list.view&&svOf(S.list.view);return !!x&&!sameState(S.list,x.state);};
-const hasFilters=(L=S.list)=>!!(L.q||L.status.length||L.priority.length||L.project||L.tag||L.due||!L.showDone);
+const hasFilters=(L=S.list)=>!!(L.q||L.status.length||L.priority.length||L.project||L.tag||L.due||Object.keys(L.dates||{}).length||!L.showDone);
 const VB={edit:null,del:null};
 function saveView(){const x=svOf(S.list.view);if(!x)return;x.state=viewState();flash(`Saved “${x.name}”`);render();}
 function revertView(){const x=svOf(S.list.view);if(!x)return;setState(x.state);cleanFilters();render();}
@@ -758,37 +772,71 @@ function renderViewBar(){const el=$('#vbar');if(!el)return;const L=S.list,bd=L.l
  if(VB.del&&!el.querySelector('.vb-more'))VB.del=null;else if(VB.del){const d=el.querySelector('.vb-more');if(d)d.open=true;}}
 // Filter chips. PEND is a field just picked from + Filter that has no value yet.
 let PEND=null;
-const DUE_OPTS=[['today','Due today'],['tilltoday','Due till today'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']];
-const FIELDS=[['status','Status'],['priority','Priority'],['project','Project'],['tag','Tag'],['due','Due date'],['closed','Closed tasks']];
-const fActive=f=>{const L=S.list;return f==='closed'?!L.showDone:Array.isArray(L[f])?L[f].length>0:!!L[f];};
-function chipVal(f){const L=S.list,nm=(arr,ids)=>ids.map(id=>(arr.find(x=>x.id===id)||{}).name).filter(Boolean);
- if(f==='status'||f==='priority'){const n=nm(f==='status'?S.statuses:S.priorities,L[f]);return n.length?(n.length>2?`${n.slice(0,2).join(', ')} +${n.length-2}`:n.join(', ')):'any';}
- if(f==='due')return (DUE_OPTS.find(x=>x[0]===L.due)||[0,'any'])[1];if(f==='closed')return 'hidden';return L[f]||'any';}
+const FIELDS=[['status','Status'],['priority','Priority'],['project','Project'],['tag','Tag'],['due','Due date'],['start','Start date'],['created','Date created'],['updated','Date updated'],['closedOn','Date closed'],['closed','Closed tasks']];
+const fActive=f=>{const L=S.list;return f==='closed'?!L.showDone:DATE_F.includes(f)?!!dSpec(L,f):Array.isArray(L[f])?L[f].length>0:!!L[f];};
+/* Date filters. A spec is a preset id, 'set' / 'none', or 'range:FROM:TO' (YYYY-MM-DD, either end may be empty).
+   Due keeps its own key (L.due) so older prefs and views still read; the others live in L.dates. Weeks start on Monday. */
+const DATE_F=['due','start','created','updated','closedOn'];
+const dSpec=(L,f)=>(f==='due'?L.due:(L.dates||{})[f])||'';
+const PAST=['today','yesterday','thisweek','lastweek','last7','last30','thismonth','lastmonth'];
+const DATE_OPTS={due:['today','tomorrow','tilltoday','overdue','thisweek','nextweek','week','thismonth','lastweek','set','none'],
+ start:['today','tomorrow','tilltoday','thisweek','nextweek','week','thismonth','lastweek','set','none'],created:PAST,updated:PAST,closedOn:[...PAST,'set','none']};
+const DATE_L={today:'Today',yesterday:'Yesterday',tomorrow:'Tomorrow',tilltoday:'Today or earlier',overdue:'Overdue',thisweek:'This week',lastweek:'Last week',nextweek:'Next week',week:'Next 7 days',last7:'Last 7 days',last30:'Last 30 days',thismonth:'This month',lastmonth:'Last month'};
+function dLabel(f,v){if(v==='set')return f==='closedOn'?'Closed, any date':'Has a date';if(v==='none')return f==='closedOn'?'Not closed':'No date';if(DATE_L[v])return DATE_L[v];
+ const [,a,b]=v.split(':');return a&&b?(a===b?fmtDate(a):`${fmtDate(a)} – ${fmtDate(b)}`):a?`On or after ${fmtDate(a)}`:b?`On or before ${fmtDate(b)}`:'any';}
+const addD=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return dstr(x);};
+const addM=(d,n)=>{const x=new Date(d.slice(0,8)+'01T00:00');x.setMonth(x.getMonth()+n);return dstr(x);};
+// [from,to] inclusive day strings ('' = open end), or 'set' / 'none' / 'overdue'; null for no filter or a spec it can't read.
+function specRange(v,td){if(!v)return null;if(v.startsWith('range:')){let [,a,b]=v.split(':');if(a&&b&&a>b)[a,b]=[b,a];return a||b?[a||'',b||'']:null;}
+ if(v==='set'||v==='none'||v==='overdue')return v;const k=(new Date(td+'T00:00').getDay()+6)%7,ws=addD(td,-k),ms=td.slice(0,8)+'01';
+ return ({today:[td,td],yesterday:[addD(td,-1),addD(td,-1)],tomorrow:[addD(td,1),addD(td,1)],tilltoday:['',td],thisweek:[ws,addD(ws,6)],lastweek:[addD(ws,-7),addD(ws,-1)],
+  nextweek:[addD(ws,7),addD(ws,13)],week:[td,addD(td,7)],last7:[addD(td,-6),td],last30:[addD(td,-29),td],thismonth:[ms,addD(addM(ms,1),-1)],lastmonth:[addM(ms,-1),addD(ms,-1)]})[v]||null;}
+const dateOf=(t,f)=>f==='due'||f==='start'?t[f]||null:f==='closedOn'?(isDone(t)?dstr(closedAt(t)):null):(t[f]?dstr(t[f]):null);
+function dateOk(t,f,r,td){const v=dateOf(t,f);if(r==='set')return !!v;if(r==='none')return !v;if(r==='overdue')return !!v&&v<td&&!isDone(t);
+ return !!v&&(!r[0]||v>=r[0])&&(!r[1]||v<=r[1]);}
+function setD(f,v){const L=S.list;if(f==='due')L.due=v;else{const d={...(L.dates||{})};if(v)d[f]=v;else delete d[f];L.dates=d;}
+ if(f==='closedOn'&&v&&v!=='none')L.showDone=true;}
+// Custom range: typing a date keeps the menu open, like ticking a status, so both ends can be set.
+function setDRange(f,i,v){const c=dSpec(S.list,f),r=c.startsWith('range:')?c.split(':').slice(1):['',''];r[i]=v;setD(f,r[0]||r[1]?`range:${r[0]}:${r[1]}`:'');savePrefs();
+ const s=$('#fc-'+f);if(s)s.innerHTML=`${FIELDS.find(x=>x[0]===f)[1]} <b>${esc(chipVal(f))}</b>`;document.querySelectorAll('#fchips .dd-menu .mi').forEach(b=>b.classList.remove('on'));renderListBody();}
+// "is not" for Status, Priority, Project and Tag: L.not[field] = true inverts that filter.
+const notOn=f=>!!(S.list.not||{})[f];
+function setNotFlag(f,v){const N={...(S.list.not||{})};if(v)N[f]=true;else delete N[f];S.list.not=N;}
+function setNot(f,v){setNotFlag(f,v);PEND=f;savePrefs();if(f==='project'){renderList();renderSidebar();return;}renderFilterChips();renderListBody();}
+const notSeg=f=>{const n=notOn(f);return `<div class="seg2 fnot" role="group" aria-label="Match"><button class="${n?'':'on'}" aria-pressed="${!n}" onclick="setNot('${f}',false)">is</button><button class="${n?'on':''}" aria-pressed="${n}" onclick="setNot('${f}',true)">is not</button></div>`;};
+function chipVal(f){const L=S.list,nm=(arr,ids)=>ids.map(id=>(arr.find(x=>x.id===id)||{}).name).filter(Boolean),no=notOn(f)?'not ':'';
+ if(f==='status'||f==='priority'){const n=nm(f==='status'?S.statuses:S.priorities,L[f]);return n.length?no+(n.length>2?`${n.slice(0,2).join(', ')} +${n.length-2}`:n.join(', ')):'any';}
+ if(DATE_F.includes(f)){const v=dSpec(L,f);return v?dLabel(f,v):'any';}if(f==='closed')return 'hidden';
+ if(f==='tag'&&L.tag==='__none')return no?'has tags':'no tags';return L[f]?no+L[f]:'any';}
 function chipMenu(f){const L=S.list;
- if(f==='status'||f==='priority')return (f==='status'?S.statuses:S.priorities).map(o=>`<label><input type="checkbox" ${L[f].includes(o.id)?'checked':''} onchange="toggleF('${f}','${o.id}',this.checked)"><span class="dot" style="background:${o.color}"></span>${esc(o.name)}</label>`).join('');
+ if(f==='status'||f==='priority')return notSeg(f)+(f==='status'?S.statuses:S.priorities).map(o=>`<label><input type="checkbox" ${L[f].includes(o.id)?'checked':''} onchange="toggleF('${f}','${o.id}',this.checked)"><span class="dot" style="background:${o.color}"></span>${esc(o.name)}</label>`).join('');
  const one=(v,l,on)=>`<button class="mi ${on?'on':''}" onclick="setF('${f}',${JSON.stringify(v).replace(/"/g,'&quot;')})">${esc(l)}${on?' ✓':''}</button>`;
- if(f==='project')return S.projects.map(p=>one(p,p,L.project===p)).join('');
- if(f==='tag'){const g=allTags();return g.length?g.map(t=>one(t,t,L.tag===t)).join(''):'<div class="muted small" style="padding:6px 8px">No tags on any task yet.</div>';}
- if(f==='due')return DUE_OPTS.map(([v,l])=>one(v,l,L.due===v)).join('');
+ if(f==='project')return notSeg(f)+S.projects.map(p=>one(p,p,L.project===p)).join('');
+ if(f==='tag'){const g=allTags();return notSeg(f)+one('__none','No tags',L.tag==='__none')+g.map(t=>one(t,t,L.tag===t)).join('');}
+ if(DATE_F.includes(f)){const v=dSpec(L,f),rg=v.startsWith('range:')?v.split(':'):['','',''];
+  return DATE_OPTS[f].map(o=>one(o,dLabel(f,o),v===o)).join('')+`<div class="dr"><div class="dr-h">Custom range</div><label>From<input type="date" value="${rg[1]}" onchange="setDRange('${f}',0,this.value)"></label><label>To<input type="date" value="${rg[2]}" onchange="setDRange('${f}',1,this.value)"></label></div>`;}
  return '';}
 function chipHTML(f){const lbl=FIELDS.find(x=>x[0]===f)[1],open=PEND===f;
  if(f==='closed')return `<span class="fchip"><span class="fc-s">${lbl} <b>hidden</b></span><button class="fx" aria-label="Show closed tasks" onclick="clearF('closed')">${I.x}</button></span>`;
  return `<span class="fchip"><details class="dd" ${open?'open':''} ontoggle="if(!this.open&&PEND==='${f}'){PEND=null;if(!fActive('${f}'))renderFilterChips();}"><summary class="fc-s" id="fc-${f}">${lbl} <b>${esc(chipVal(f))}</b></summary><div class="dd-menu">${chipMenu(f)}</div></details><button class="fx" aria-label="Remove ${lbl} filter" onclick="clearF('${f}')">${I.x}</button></span>`;}
-function renderFilterChips(){const el=$('#fchips');if(!el)return;const act=FIELDS.map(x=>x[0]).filter(f=>fActive(f)||PEND===f),rest=FIELDS.filter(([f])=>!act.includes(f));
+function renderFilterChips(){const el=$('#fchips');if(!el)return;
+ // An "is not" left on a field with no value would silently invert the next pick: drop it.
+ Object.keys(S.list.not||{}).forEach(f=>{if(!fActive(f)&&PEND!==f)setNotFlag(f,false);});const act=FIELDS.map(x=>x[0]).filter(f=>fActive(f)||PEND===f),rest=FIELDS.filter(([f])=>!act.includes(f));
  el.innerHTML=act.map(chipHTML).join('')+(rest.length?`<details class="dd fadd"><summary>${I.plus} Filter</summary><div class="dd-menu">${rest.map(([f,l])=>`<button class="mi" onclick="addF('${f}')">${f==='closed'?'Hide closed tasks':l}</button>`).join('')}</div></details>`:'')
   +(hasFilters()?`<button class="btn sm ghost" onclick="clearFilters()">Clear</button>`:'');}
-function addF(f){if(f==='closed'){S.list.showDone=false;return filtersChanged();}PEND=f;renderFilterChips();}
-function setF(f,v){S.list[f]=S.list[f]===v?'':v;PEND=null;if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
-function clearF(f){const L=S.list;if(f==='closed')L.showDone=true;else L[f]=Array.isArray(L[f])?[]:'';if(PEND===f)PEND=null;
+function addF(f){if(f==='closed'){S.list.showDone=false;const c=dSpec(S.list,'closedOn');if(c&&c!=='none')setD('closedOn','');return filtersChanged();}PEND=f;renderFilterChips();}
+function setF(f,v){if(DATE_F.includes(f)){setD(f,dSpec(S.list,f)===v?'':v);PEND=null;return filtersChanged();}S.list[f]=S.list[f]===v?'':v;PEND=null;if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
+function clearF(f){const L=S.list;if(f==='closed')L.showDone=true;else if(DATE_F.includes(f))setD(f,'');else{L[f]=Array.isArray(L[f])?[]:'';setNotFlag(f,false);}if(PEND===f)PEND=null;
  if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
 function filtersChanged(){savePrefs();renderFilterChips();renderListBody();}
 function toggleF(k,v,on){const a=S.list[k],i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1);savePrefs();
  const s=$('#fc-'+k);if(s)s.innerHTML=`${k==='status'?'Status':'Priority'} <b>${esc(chipVal(k))}</b>`;renderListBody();}
-function clearFilters(){Object.assign(S.list,{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true});PEND=null;savePrefs();render();}
+function clearFilters(){Object.assign(S.list,{q:'',status:[],priority:[],project:'',tag:'',due:'',dates:{},not:{},showDone:true});PEND=null;savePrefs();render();}
 // Filters restored from the browser can name a status, priority, project or tag that is gone; drop those so they can't hide every task.
 function cleanFilters(){const L=S.list,has=(a,v)=>a.some(x=>x.id===v);
  L.status=L.status.filter(v=>has(S.statuses,v));L.priority=L.priority.filter(v=>has(S.priorities,v));
- if(L.project&&!S.projects.includes(L.project))L.project='';if(L.tag&&!allTags().includes(L.tag))L.tag='';
+ if(L.project&&!S.projects.includes(L.project))L.project='';if(L.tag&&L.tag!=='__none'&&!allTags().includes(L.tag))L.tag='';
+ ['dates','not'].forEach(k=>{if(!L[k]||typeof L[k]!=='object'||Array.isArray(L[k]))L[k]={};});
  if(L.view&&!svOf(L.view)){L.view='';setState(L.allState);}savePrefs();}
 function renderList(){const L=S.list,bd=L.layout==='board';
  $('#content').innerHTML=`<div class="vbar" id="vbar"></div><div class="toolbar">
@@ -800,40 +848,41 @@ function renderList(){const L=S.list,bd=L.layout==='board';
   ${bd?'':colsDD()}
   <button class="btn primary" onclick="newTask()" title="Shortcut: T">+ New task <kbd>T</kbd></button></div><div id="listBody"></div>`;
  renderFilterChips();renderListBody();}
-function filtered(L=S.list,noSort){const q=(L.q||'').toLowerCase(),td=today(),wk=dstr(now()+7*DAY);
+function filtered(L=S.list,noSort){const q=(L.q||'').toLowerCase(),td=today(),N=L.not||{};
+ const DR=DATE_F.map(f=>[f,specRange(dSpec(L,f),td)]).filter(x=>x[1]);
  const arr=S.tasks.filter(t=>{
   if(q&&!(t.id+' '+t.title+' '+t.desc+' '+t.tags.join(' ')+' '+t.url).toLowerCase().includes(q))return false;
-  if(L.status.length&&!L.status.includes(t.status))return false;
-  if(L.priority.length&&!L.priority.includes(t.priority))return false;
-  if(L.project&&t.project!==L.project)return false;
-  if(L.tag&&!t.tags.includes(L.tag))return false;
-  if(L.due==='today'&&t.due!==td)return false;
-  if(L.due==='tilltoday'&&!(t.due&&t.due<=td))return false;
-  if(L.due==='overdue'&&!(t.due&&t.due<td&&!isDone(t)))return false;
-  if(L.due==='week'&&!(t.due&&t.due>=td&&t.due<=wk))return false;
-  if(L.due==='none'&&t.due)return false;
+  if(L.status.length&&L.status.includes(t.status)===!!N.status)return false;
+  if(L.priority.length&&L.priority.includes(t.priority)===!!N.priority)return false;
+  if(L.project&&(t.project===L.project)===!!N.project)return false;
+  if(L.tag&&(L.tag==='__none'?!t.tags.length:t.tags.includes(L.tag))===!!N.tag)return false;
+  if(DR.some(([f,r])=>!dateOk(t,f,r,td)))return false;
   if(!L.showDone&&isDone(t))return false;return true;});
  return noSort?arr:sortArr(arr);}
 function sortArr(arr){const L=S.list,sorts=L.sorts.length?L.sorts:[{k:'updated',dir:-1}];
  const val=(t,k)=>{switch(k){case 'status':return S.statuses.findIndex(s=>s.id===t.status);case 'priority':return t.priority==='none'?null:-pr(t.priority).rank;
-  case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'start':case 'due':return t[k]||null;
+  case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'start':case 'due':return t[k]||null;case 'closed':return closedAt(t);
   case 'title':case 'project':return (t[k]||'').toLowerCase();default:return t[k];}};
  return arr.sort((a,b)=>{for(const s of sorts){const x=val(a,s.k),y=val(b,s.k);if(x===y)continue;if(x==null)return 1;if(y==null)return -1;return (x>y?1:-1)*s.dir;}return idNum(a.id)-idNum(b.id);});}
 function sortBy(k){if(Date.now()-rzEnded<250)return;const a=S.list.sorts,i=a.findIndex(s=>s.k===k);if(i<0)a.push({k,dir:1});else if(a[i].dir===1)a[i].dir=-1;else a.splice(i,1);savePrefs();renderListBody();}
 function clearSort(){S.list.sorts=[];savePrefs();renderListBody();}
-const COLS=[['title','Task'],['status','Status'],['priority','Priority'],['project','Project'],['start','Start'],['due','Due'],['tracked','Tracked'],['url','URL',1],['updated','Updated']];
-const COLW={title:0,status:130,priority:105,project:150,start:90,due:90,tracked:95,url:55,updated:100};
-const viewKey=()=>S.list.project||'__all';
+const COLS=[['title','Task'],['status','Status'],['priority','Priority'],['project','Project'],['start','Start'],['due','Due'],['tracked','Tracked'],['url','URL',1],['updated','Updated'],['created','Created'],['closed','Closed']];
+const COLW={title:0,status:130,priority:105,project:150,start:90,due:90,tracked:95,url:55,updated:100,created:100,closed:100};
+// Created and Closed are off until turned on (view.show); the other columns are on until hidden (view.hidden).
+const OPT_COLS=['created','closed'];
+const colHidden=(vc,k)=>OPT_COLS.includes(k)?!(vc.show||[]).includes(k):vc.hidden.includes(k);
+const viewKey=()=>S.list.project&&!notOn('project')?S.list.project:'__all';
 function viewCfg(){return S.views[viewKey()]||S.views.__all;}
-const visCols=()=>COLS.filter(c=>c[0]==='title'||!viewCfg().hidden.includes(c[0]));
+const visCols=()=>COLS.filter(c=>c[0]==='title'||!colHidden(viewCfg(),c[0]));
 const colW=k=>S.views.__widths[k]||(COLW[k]?Math.round(COLW[k]*S.fs):0);
-function toggleCol(k,on){const key=viewKey();if(!S.views[key])S.views[key]={hidden:[...S.views.__all.hidden]};const h=S.views[key].hidden,i=h.indexOf(k);
- if(!on&&i<0)h.push(k);if(on&&i>=0)h.splice(i,1);$('#dd-cols').innerHTML='Columns'+(h.length?` <b>(${h.length} hidden)</b>`:'');scheduleSave();renderListBody();}
-function resetCols(){const key=viewKey();if(key==='__all')S.views.__all.hidden=[];else delete S.views[key];S.views.__widths={};scheduleSave();renderList();}
+function toggleCol(k,on){const key=viewKey();if(!S.views[key])S.views[key]={hidden:[...S.views.__all.hidden],show:[...(S.views.__all.show||[])]};
+ const V=S.views[key],opt=OPT_COLS.includes(k),h=opt?(V.show=V.show||[]):V.hidden,i=h.indexOf(k),add=opt?on:!on;
+ if(add&&i<0)h.push(k);if(!add&&i>=0)h.splice(i,1);$('#dd-cols').innerHTML='Columns'+(V.hidden.length?` <b>(${V.hidden.length} hidden)</b>`:'');scheduleSave();renderListBody();}
+function resetCols(){const key=viewKey();if(key==='__all'){S.views.__all.hidden=[];S.views.__all.show=[];}else delete S.views[key];S.views.__widths={};scheduleSave();renderList();}
 function colsDD(){const vc=viewCfg(),key=viewKey();
  return `<details class="dd"><summary id="dd-cols">Columns${vc.hidden.length?` <b>(${vc.hidden.length} hidden)</b>`:''}</summary><div class="dd-menu" style="min-width:230px">
  <div class="muted small" style="padding:4px 8px 6px">Showing for <b>${key==='__all'?'All tasks':esc(key)}</b>${key!=='__all'&&!S.views[key]?' (using All tasks settings)':''}</div>
- ${COLS.filter(c=>c[0]!=='title').map(([k,l])=>`<label><input type="checkbox" ${vc.hidden.includes(k)?'':'checked'} onchange="toggleCol('${k}',this.checked)">${l}</label>`).join('')}
+ ${COLS.filter(c=>c[0]!=='title').map(([k,l])=>`<label><input type="checkbox" ${colHidden(vc,k)?'':'checked'} onchange="toggleCol('${k}',this.checked)">${l}</label>`).join('')}
  <div style="border-top:1px solid var(--line);margin-top:6px;padding:6px 4px 0"><button class="btn sm" onclick="resetCols()">Reset columns & widths</button></div></div></details>`;}
 let RZ=null,rzEnded=0;
 function startRz(e,k){e.preventDefault();e.stopPropagation();const th=e.target.parentElement;RZ={k,x:e.clientX,w:th.getBoundingClientRect().width};document.body.classList.add('rzing');}
@@ -865,7 +914,9 @@ function rowHTML(t,o={},VC=visCols()){const s=st(t.status),tm=S.timer,ks=kids(t)
   due:()=>`<td>${dateCell(t,'due')}</td>`,
   tracked:()=>`<td class="${(mine&&tm.running)||kidRun?'live':''}" data-tick="${roll?'roll':'task'}:${t.id}" title="${roll?`Own ${fmtDur(taskMs(t))} + subtasks`:''}">${ms?fmtDur(ms):'—'}</td>`,
   url:()=>`<td>${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>`,
-  updated:()=>`<td class="muted" title="${fmtDT(t.updated)}">${rel(t.updated)}</td>`};
+  updated:()=>`<td class="muted" title="${fmtDT(t.updated)}">${rel(t.updated)}</td>`,
+  created:()=>`<td class="muted" title="${fmtDT(t.created)}">${fmtDate(dstr(t.created))}</td>`,
+  closed:()=>{const c=closedAt(t);return c?`<td class="muted" title="${fmtDT(c)}">${fmtDate(dstr(c))}</td>`:'<td class="muted">—</td>';}};
  return `<tr class="${S.open===t.id?'sel':''} ${mine?(tm.running?'tracking':'tracking paused'):''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}"><td class="c-timer">${timerBtn(t)}</td>${VC.map(([k])=>C[k]()).join('')}</tr>`;}
 function renderListBody(){if(!VB.edit)renderViewBar();if(S.list.layout==='board')return renderBoard();const L=S.list,match=filtered(),nested=L.subMode==='nested';let arr=match,mset=new Set(match.map(t=>t.id));
  if(nested){const ids=new Set();match.forEach(t=>ids.add(t.parentId||t.id));arr=sortArr(S.tasks.filter(t=>ids.has(t.id)));}
@@ -896,10 +947,10 @@ const KMAX=60;
 function setLayout(v){S.list.layout=v;S.editTitle=null;savePrefs();renderMain();}
 // Columns shown on the board: one per status / priority / project, minus the ones the toolbar filters hide.
 function boardCols(){const L=S.list,g=boardGroup();
- if(g==='priority')return [...S.priorities].sort((a,b)=>b.rank-a.rank).filter(p=>!L.priority.length||L.priority.includes(p.id)).map(p=>({k:p.id,n:p.name,c:p.color,set:{priority:p.id}}));
+ if(g==='priority')return [...S.priorities].sort((a,b)=>b.rank-a.rank).filter(p=>!L.priority.length||L.priority.includes(p.id)!==notOn('priority')).map(p=>({k:p.id,n:p.name,c:p.color,set:{priority:p.id}}));
  if(g==='project'){const ps=[...S.projects];S.tasks.forEach(t=>{if(t.project&&!ps.includes(t.project))ps.push(t.project);});
-  return ps.filter(p=>!L.project||p===L.project).map(p=>({k:p,n:p,c:'#5b6371',set:{project:p}}));}
- return S.statuses.filter(s=>(!L.status.length||L.status.includes(s.id))&&(L.showDone||!s.done)).map(s=>({k:s.id,n:s.name,c:s.color,set:{status:s.id}}));}
+  return ps.filter(p=>!L.project||(p===L.project)!==notOn('project')).map(p=>({k:p,n:p,c:'#5b6371',set:{project:p}}));}
+ return S.statuses.filter(s=>(!L.status.length||L.status.includes(s.id)!==notOn('status'))&&(L.showDone||!s.done)).map(s=>({k:s.id,n:s.name,c:s.color,set:{status:s.id}}));}
 const cardCol=t=>{const g=boardGroup();return g==='priority'?t.priority:g==='project'?t.project:t.status;};
 function cardHTML(t,o={}){const s=st(t.status),p=pr(t.priority),g=boardGroup(),tm=S.timer,mine=tm.taskId===t.id,ks=kids(t),nested=S.list.subMode==='nested';
  const roll=nested&&!t.parentId&&ks.length,ms=roll?rollMs(t):taskMs(t),td=today(),dn=s.done,kidRun=roll&&tm.running&&ks.some(k=>k.id===tm.taskId);
@@ -920,7 +971,7 @@ function renderBoard(){const L=S.list,g=boardGroup(),match=filtered(),nested=L.s
  if(!S.tasks.length){$('#listBody').innerHTML=`<div class="empty"><div style="font-size:1.15em;font-weight:600;color:var(--txt);margin-bottom:6px">Your workspace is empty</div>Create your first task, or load sample data to explore (you can delete it later in Settings).<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="newTask()">+ New task</button><button class="btn" onclick="loadDemo()">Load sample data</button></div></div>`;return;}
  let arr=match;if(nested){const ids=new Set(match.map(t=>t.parentId||t.id));arr=sortArr(S.tasks.filter(t=>ids.has(t.id)));}
  const old=$('#listBody .board'),sx=old?old.scrollLeft:0,sy={};if(old)old.querySelectorAll('.kcol[data-i]').forEach(c=>{const b=c.querySelector('.kcol-b');if(b)sy[c.dataset.k]=b.scrollTop;});
- const cols=boardCols(),filt=L.q||L.status.length||L.priority.length||L.project||L.tag||L.due;
+ const cols=boardCols(),filt=hasFilters(L);
  const html=cols.map((c,i)=>{const items=arr.filter(t=>cardCol(t)===c.k),ck=g+':'+c.k,tr=items.reduce((s,t)=>s+(nested?rollMs(t):taskMs(t)),0);
   const pill=`<span class="g-pill" style="--c:${c.c}">${esc(c.n)}</span><span class="kn">${items.length}</span>`;
   const dnd=`data-i="${i}" data-k="${esc(c.k)}" ondragover="kOver(event)" ondragleave="kLeave(event)" ondrop="kDrop(event,${i})"`;
@@ -1046,6 +1097,7 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
    <span class="pl">Created</span><span class="muted">${fmtDT(t.created)}</span>
    <span class="pl">Last updated</span><span class="muted">${fmtDT(t.updated)}</span>
+   ${isDone(t)?`<span class="pl">Closed</span><span class="muted">${fmtDT(closedAt(t))}</span>`:''}
   </div>
   ${remSec(t)}
   <div class="sec"><div class="sec-h">Description</div><textarea class="desc" data-f="desc" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
@@ -1512,7 +1564,7 @@ function editTitle(ev,id){ev.stopPropagation();S.editTitle=id;renderListBody();c
 function commitTitle(id,v){if(S.editTitle!==id)return;S.editTitle=null;const t=task(id);if(v.trim()&&v.trim()!==t.title)setField(id,'title',v);else renderListBody();}
 /* ---------- prefs (per browser) ---------- */
 // Per-browser view preferences, filters included. Filters are checked against the loaded data by cleanFilters().
-const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','view','allState'];
+const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','dates','not','view','allState'];
 function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs,remSound:S.remSound};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
 function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;if(p.remSound!=null)S.remSound=p.remSound;
  PREF_KEYS.forEach(k=>{if(p[k]!=null&&Array.isArray(p[k])===Array.isArray(d[k])&&typeof p[k]===typeof d[k])S.list[k]=p[k];});}catch(e){}applyAppearance();}
@@ -1535,13 +1587,13 @@ const TABLES=['settings','tasks','comments','time_entries','activity','reminders
 function snapshot(){const m=new Map(),u=SY.user.id;
  m.set('settings:'+u,{t:'settings',id:u,row:{user_id:u,statuses:S.statuses,projects:S.projects,auto:{...S.auto,views:S.views},timer:S.timer}});
  S.tasks.forEach(t=>{
-  m.set('tasks:'+t.id,{t:'tasks',id:t.id,row:{user_id:u,id:t.id,parent_id:t.parentId||null,title:t.title,description:t.desc,status:t.status,priority:t.priority,project:t.project,tags:t.tags,url:t.url,start_date:t.start||null,due_date:t.due||null,estimate:t.estimate||0,created_at:iso(t.created),updated_at:iso(t.updated)}});
+  m.set('tasks:'+t.id,{t:'tasks',id:t.id,row:{user_id:u,id:t.id,parent_id:t.parentId||null,title:t.title,description:t.desc,status:t.status,priority:t.priority,project:t.project,tags:t.tags,url:t.url,start_date:t.start||null,due_date:t.due||null,estimate:t.estimate||0,created_at:iso(t.created),updated_at:iso(t.updated),...(SY.closedCol?{closed_at:iso(t.closedAt)}:{})}});
   t.comments.forEach(c=>m.set('comments:'+c.id,{t:'comments',id:c.id,row:{id:c.id,user_id:u,task_id:t.id,text:c.text,created_at:iso(c.at),edited_at:iso(c.edited)}}));
   t.time.forEach(e=>m.set('time_entries:'+e.id,{t:'time_entries',id:e.id,row:{id:e.id,user_id:u,task_id:t.id,started_at:iso(e.start),ended_at:iso(e.end),note:e.note||'',manual:!!e.manual}}));
   t.activity.forEach(e=>{const {id,type,at,...data}=e;m.set('activity:'+id,{t:'activity',id,row:{id,user_id:u,task_id:t.id,at:iso(at),type,data}});});});
  if(!SY.remErr)S.reminders.forEach(r=>m.set('reminders:'+r.id,{t:'reminders',id:r.id,row:remRow(r,u)}));
  return m;}
-function diff(){const snap=snapshot(),up={},del={},mark=[];TABLES.forEach(x=>{up[x]=[];del[x]=[];});
+function diff(){S.tasks.forEach(syncClosed);const snap=snapshot(),up={},del={},mark=[];TABLES.forEach(x=>{up[x]=[];del[x]=[];});
  for(const [k,v] of snap){const s=JSON.stringify(v.row);if(SY.saved.get(k)!==s){up[v.t].push(v.row);mark.push([k,s]);}}
  for(const k of SY.saved.keys())if(!snap.has(k)){const i=k.indexOf(':');del[k.slice(0,i)].push(k.slice(i+1));}
  return {up,del,mark,n:mark.length+Object.values(del).reduce((s,a)=>s+a.length,0)};}
@@ -1564,12 +1616,15 @@ function setSync(s,err=''){SY.status=s;SY.err=err;const el=$('#sync');if(!el)ret
 async function fetchAll(t){let out=[];for(let f=0;;f+=1000){const {data,error}=await sb.from(t).select('*').range(f,f+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;}}
 async function loadAll(){setSync('loading');
  const remP=fetchAll('reminders').then(r=>{SY.remErr=null;return r;},e=>{console.warn('Reminders unavailable:',e);SY.remErr=e.message||String(e);return null;});
+ // tasks.closed_at exists only after closed_at.sql has run; until then the closed date is worked out but not saved.
+ const colP=sb.from('tasks').select('closed_at').limit(1).then(({error})=>!error,()=>false);
  const [set,tasks,coms,ents,acts]=await Promise.all(TABLES.filter(t=>t!=='reminders').map(fetchAll));
+ SY.closedCol=await colP;
  const s=set[0];
  if(s){if(s.statuses&&s.statuses.length)S.statuses=s.statuses;if(s.projects&&s.projects.length)S.projects=s.projects;
   {const {views,...au}=s.auto||{};S.auto={...S.auto,...au};if(views)S.views={__all:{hidden:[]},__widths:{},...views};}S.timer={taskId:null,running:false,segStart:null,session:0,...(s.timer||{})};}
  const by={};
- S.tasks=tasks.map(r=>by[r.id]={id:r.id,parentId:r.parent_id,title:r.title,desc:r.description,status:r.status,priority:r.priority,project:r.project,tags:r.tags||[],url:r.url,start:r.start_date||'',due:r.due_date||'',estimate:+r.estimate||0,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at),comments:[],time:[],activity:[]});
+ S.tasks=tasks.map(r=>by[r.id]={id:r.id,parentId:r.parent_id,title:r.title,desc:r.description,status:r.status,priority:r.priority,project:r.project,tags:r.tags||[],url:r.url,start:r.start_date||'',due:r.due_date||'',estimate:+r.estimate||0,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at),closedAt:r.closed_at?Date.parse(r.closed_at):null,comments:[],time:[],activity:[]});
  coms.forEach(r=>by[r.task_id]&&by[r.task_id].comments.push({id:r.id,text:r.text,at:Date.parse(r.created_at),edited:r.edited_at?Date.parse(r.edited_at):null}));
  ents.forEach(r=>by[r.task_id]&&by[r.task_id].time.push({id:r.id,start:Date.parse(r.started_at),end:Date.parse(r.ended_at),note:r.note,manual:r.manual}));
  acts.forEach(r=>by[r.task_id]&&by[r.task_id].activity.push({...(r.data||{}),id:r.id,type:r.type,at:Date.parse(r.at)}));
@@ -1579,7 +1634,7 @@ async function loadAll(){setSync('loading');
  {const rr=await remP;S.reminders=rr?rr.map(remFromRow).filter(r=>!r.taskId||by[r.taskId]):[];}
  SY.saved=new Map();for(const [k,v] of snapshot())SY.saved.set(k,JSON.stringify(v.row));
  if(!s)SY.saved.delete('settings:'+SY.user.id);
- const mm=migrate(s);if(mm.length)setTimeout(()=>flash(mm.join(' · ')),300);
+ const mm=migrate(s);if(!SY.closedCol)mm.push('Closed dates are not saved yet: run closed_at.sql once in the Supabase SQL Editor');if(mm.length)setTimeout(()=>flash(mm.join(' · ')),300);
  cleanFilters();
  setTimeout(checkReminders,1200);
  const dirty=!s||diff().n>0;SY.lastLoad=now();setSync(dirty?'idle':'saved');if(dirty)scheduleSave();}

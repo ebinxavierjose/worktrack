@@ -1,13 +1,13 @@
 # WorkTrack
 
-A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`), and the page runs straight from GitHub Pages.
+A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`; one-time setup scripts: [`reminders.sql`](reminders.sql), [`closed_at.sql`](closed_at.sql)), and the page runs straight from GitHub Pages.
 
 `cli/` holds `wt`, a command-line client that reads and writes the same tables. See [cli/README.md](cli/README.md).
 
 ## What it does
 
 - **Tasks:** subtasks, priorities, projects, tags, start and due dates, estimates, a description and a URL. Comments and an activity history are kept on each task.
-- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips; save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account.
+- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips: status, priority, project and tag (each with "is not"), and due, start, created, updated and closed dates (presets or a custom range). Save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account.
 - **Relationships:** link tasks as *Related to*, *Blocks* or *Waiting on*. You can also move a task under a parent or back to the top level. A task waiting on an open task shows a **Blocked** tag.
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
@@ -66,6 +66,21 @@ Open **Reminders** in the sidebar, press **R**, or use the Reminders section of 
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-02: Closed date, date filters and "is not" (`r7-date-filters`)
+- **Closed date:** a closed task now has a stored closed date, the last time it moved from an open status into a closed one. Reopening a task clears it, and moving between two closed statuses keeps it. The task drawer shows it, and a new **Closed** column shows and sorts by it.
+- **Created column:** shows and sorts by the date a task was created. Created and Closed are off by default. Turn them on under Columns.
+- **Date filters:** Due date, Start date, Date created, Date updated and Date closed. Presets include today, yesterday, this, last or next week, last 7 or 30 days, and this or last month. Due and start dates also have "has a date" and "no date", and Date closed has "not closed". Each date filter also takes a custom range, or just a From or To date. Weeks start on Monday. Picking a Date closed filter turns off Hide closed tasks, and turning on Hide closed tasks removes a Date closed filter.
+- **"is" / "is not"** on Status, Priority, Project and Tag. Tag also has **No tags**, or **Has tags** with "is not".
+- **Stored differently:**
+  - **New column `tasks.closed_at`** (`timestamptz`, null while the task is open). Run [`closed_at.sql`](closed_at.sql) once in the Supabase SQL Editor.
+    - Until it has run, the app shows a notice on load, works the date out from the `activity` status rows, and saves nothing new.
+    - The first load after it has run fills `closed_at` for tasks that are already closed, from their status history, and saves it.
+    - On every save the app also repairs `closed_at` from the status history. This covers changes made without setting it: `wt status` in the CLI, an older copy of the page, or a status marked closed in Settings. Those tasks get the right value the next time the app is open.
+  - **Older copies of the page and the CLI** leave `closed_at` as it is.
+  - **List settings and saved views** have two new keys. `dates` holds the date filters other than due, for example `{ closedOn: 'last7' }`. `not` holds the inverted fields, for example `{ status: true }`. `due` also accepts the new presets and `range:FROM:TO`. Views saved before this change read as having neither.
+  - **Column settings:** `settings.views.<view>.show` lists the columns that are off by default and have been turned on.
+  - **Older copies of the page** ignore the new keys and columns. On a `due` value they don't know (a new preset or a range), they show every task. Because they ignore `not`, they read an "is not" filter as "is".
 
 ### 2026-12-01: New look (`r5-new-look`)
 - **Colours:** a neutral base with one ink-blue accent for buttons, selection, filter chips and focus rings, in light and dark. The purple is gone.
