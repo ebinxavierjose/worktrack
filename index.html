@@ -17,8 +17,10 @@
  --at1:#e7edfc;--at2:#eef2fd;--at3:#f3f6fe;--at4:#f6f8fe;--at5:#e9eefc;--at6:#d5e0fa;--ab:#a9bdf0;--ab2:#c8d5f6;--opt:#222;--pz-bg:#fbf1dc;--pz-bg2:#fdf8ec;--pz-b:#ecd09a;--pz:#e0a019;--pz-tx:#8a5a0b;
  --run:#1f9d55;--run-tx:#157a43;--run-t:#e9f6ee;--run-b:#a9dcbd;--on-run:#06140c;--sbbg:#eef0f3;--sbh:#e3e6eb;--mark:#171c26;--mark-fg:#fff;
  --dn-bg:#e7edfc;--dn-tx:#1d3ca6;--toast:#171c26;--oth:#b5bac2;--sbdot:#8d95a3;--ovl:rgba(15,20,30,.28);--shadow:rgba(15,20,30,.12);
+  /* text-safe aliases: --red-tx is red text on surfaces, --danger is a red fill that carries white text, --tint-tx is how much of a status colour goes into tinted pill text */
+ --red-tx:#b42d32;--amber-tx:var(--pz-tx);--danger:#c8363b;--tint-tx:45%;
  --sans:"Fira Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-:root[data-theme=dark]{color-scheme:dark;--acc:#86a2ff;--acc2:#a3b8ff;--on-acc:#0d1220;--bg:#101217;--line:#2a2e37;--txt:#e7e9ee;--mut:#9aa2af;--red:#f0585d;--green:#46d18a;
+:root[data-theme=dark]{color-scheme:dark;--acc:#86a2ff;--acc2:#a3b8ff;--on-acc:#0d1220;--bg:#101217;--line:#2a2e37;--txt:#e7e9ee;--mut:#9aa2af;--red:#f0585d;--green:#46d18a;--tint-tx:60%;--red-tx:var(--red);
  --surface:#171a20;--hover:#22262e;--hover2:#1f2229;--subtle:#1a1d23;--subtle2:#1b2030;--line2:#22262d;--chip:#262a33;--chiptxt:#c6cad3;--txt2:#c6cad3;--txt3:#d3d7de;
  --at1:rgba(134,162,255,.2);--at2:rgba(134,162,255,.13);--at3:rgba(134,162,255,.09);--at4:rgba(134,162,255,.07);--at5:rgba(134,162,255,.16);--at6:rgba(134,162,255,.28);
  --ab:#4a5d9e;--ab2:#36446f;--opt:#e7e9ee;--pz-bg:rgba(240,181,74,.16);--pz-bg2:rgba(240,181,74,.08);--pz-b:#7a5a1e;--pz:#f0b54a;--pz-tx:#f0b54a;
@@ -28,6 +30,9 @@
 ::selection{background:var(--at6)}
 .num,.tid,.tb-clock,.bigclock,.today b,[data-tick],.entries td b,.qk-d,.kc-m,.kcol-h .kt,.vt .n,.sb .cnt{font-family:var(--mono);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
+::placeholder{color:var(--mut);opacity:1}
+:is(button,a,summary,[tabindex]):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 body{margin:0;font:calc(13px*var(--fs))/1.45 var(--sans);color:var(--txt);background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{display:flex;height:100vh;overflow:hidden}
@@ -132,7 +137,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* list */
 .group{margin-bottom:18px}
 .g-h{display:flex;align-items:center;gap:8px;margin:0 0 6px 2px}
-.g-pill{background:var(--c);color:#fff;font-weight:700;font-size:calc(11px*var(--fs));text-transform:uppercase;padding:3px 9px;border-radius:5px;letter-spacing:.03em}
+.g-pill{background:color-mix(in srgb,var(--c) 16%,var(--surface));color:color-mix(in srgb,var(--c) var(--tint-tx),var(--txt));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 32%,transparent);font-weight:700;font-size:calc(11px*var(--fs));text-transform:uppercase;padding:3px 9px;border-radius:5px;letter-spacing:.03em}
 .muted{color:var(--mut)}.small{font-size:calc(11.5px*var(--fs))}
 .tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .tbl th{text-align:left;font-weight:500;color:var(--mut);font-size:calc(11.5px*var(--fs));padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--subtle)}
@@ -149,7 +154,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tbtn:hover{border-color:var(--acc);color:var(--acc)}.tbtn.on{background:var(--run);border-color:var(--run);color:var(--on-run)}
 .tbtn.paused{background:var(--pz-bg);border-color:var(--pz);color:var(--pz-tx)}
 .live{color:var(--run-tx);font-weight:600}.overdue{color:var(--red);font-weight:500}
-select.pill{appearance:none;-webkit-appearance:none;border:0;background:var(--c);color:#fff;font-weight:700;font-size:calc(10.5px*var(--fs));text-transform:uppercase;padding:4px 9px;border-radius:4px;cursor:pointer;letter-spacing:.03em}
+select.pill{appearance:none;-webkit-appearance:none;border:0;background:color-mix(in srgb,var(--c) 16%,var(--surface));color:color-mix(in srgb,var(--c) var(--tint-tx),var(--txt));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 32%,transparent);font-weight:700;font-size:calc(10.5px*var(--fs));text-transform:uppercase;padding:4px 9px;border-radius:4px;cursor:pointer;letter-spacing:.03em}
 select.pill option{background:var(--surface);color:var(--opt);text-transform:none}
 select.prio{appearance:none;-webkit-appearance:none;border:1px solid transparent;background:transparent;color:var(--c);font-weight:600;padding:3px 6px;border-radius:4px;cursor:pointer}
 select.prio:hover{border-color:var(--line)}select.prio option{color:var(--opt)}
@@ -159,33 +164,63 @@ select.prio:hover{border-color:var(--line)}select.prio option{color:var(--opt)}
 /* drawer */
 .overlay{position:fixed;inset:0;background:var(--ovl);opacity:0;pointer-events:none;transition:.2s;z-index:30}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(calc(760px*var(--fs)),96vw);background:var(--surface);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease,width .22s ease;z-index:40;display:flex;flex-direction:column}
+.drawer{--dh:calc(50px*var(--fs));--gut:calc(26px*var(--fs));position:fixed;top:0;right:0;bottom:0;width:min(calc(960px*var(--fs)),96vw);background:var(--surface);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease,width .22s ease;z-index:40;display:flex;flex-direction:column}
 .drawer.open{transform:none}.drawer.full{width:calc(100vw - 40px)}
-.d-head{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
-.d-body{flex:1;overflow:auto;display:grid;grid-template-columns:1fr}
-.drawer.full .d-body{grid-template-columns:1fr calc(440px*var(--fs));overflow:hidden}
-.drawer.full .d-main,.drawer.full .d-side{overflow:auto}
-.drawer.full .d-side{border-left:1px solid var(--line);border-top:0}
-.d-main{padding:16px 22px}.d-side{padding:14px 18px;border-top:1px solid var(--line);background:var(--subtle);display:flex;flex-direction:column}
-.d-title{width:100%;background:transparent;border:1px solid transparent;font-size:calc(21px*var(--fs));font-weight:700;padding:4px 6px;border-radius:6px;margin:0 0 10px -6px;outline:none}
+/* header: breadcrumb + actions */
+.d-head{display:flex;align-items:center;gap:4px;height:var(--dh);padding:0 10px 0 var(--gut);border-bottom:1px solid var(--line);flex:none}
+.d-crumbs{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.d-crumbs>*{flex:none}.d-crumbs .cx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.d-crumbs .lk{flex:0 1 auto;min-width:0;display:flex;gap:5px}
+.d-head .icon{min-width:32px;height:32px}
+/* body: one scroll container; layout picked from the drawer width (data-cols, set by a ResizeObserver)
+   1 column: top / details / content / comments   2: content left, details rail right   3: content, comments, details */
+.d-body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "rail" "main" "feed";align-content:start}
+.d-top{grid-area:top;padding:calc(22px*var(--fs)) var(--gut) 0}
+.d-main{grid-area:main;padding:calc(8px*var(--fs)) var(--gut) calc(4px*var(--fs))}
+.d-rail{grid-area:rail;margin:calc(4px*var(--fs)) var(--gut) calc(18px*var(--fs));border:1px solid var(--line);border-radius:10px;background:var(--subtle);padding:0 calc(16px*var(--fs))}
+.d-feed{grid-area:feed;padding:calc(18px*var(--fs)) var(--gut) calc(24px*var(--fs));border-top:1px solid var(--line);background:var(--subtle);display:flex;flex-direction:column}
+.drawer[data-cols="2"] .d-body{grid-template-columns:minmax(0,1fr) calc(300px*var(--fs));grid-template-rows:auto auto 1fr;grid-template-areas:"top rail" "main rail" "feed rail"}
+.drawer[data-cols="3"] .d-body{grid-template-columns:minmax(0,1fr) calc(400px*var(--fs)) calc(300px*var(--fs));grid-template-rows:auto 1fr;grid-template-areas:"top feed rail" "main feed rail"}
+.drawer:is([data-cols="2"],[data-cols="3"]) .d-rail{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--dh));overflow:auto;margin:0;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 calc(20px*var(--fs))}
+.drawer[data-cols="3"] .d-feed{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--dh));overflow:auto;border-top:0;border-left:1px solid var(--line);background:var(--surface);padding-top:calc(10px*var(--fs));padding-bottom:0}
+.drawer[data-cols="3"] .composer{position:sticky;bottom:0;background:var(--surface);padding-bottom:calc(16px*var(--fs))}
+.d-title{display:block;width:calc(100% + 9px);background:transparent;border:1px solid transparent;font-size:calc(22px*var(--fs));line-height:1.3;font-weight:700;padding:4px 8px;border-radius:6px;margin:0 0 4px -9px;outline:none;resize:none;overflow:hidden;field-sizing:content}
 .d-title:hover{border-color:var(--line)}
-.props{display:grid;grid-template-columns:calc(96px*var(--fs)) minmax(0,1fr) calc(96px*var(--fs)) minmax(0,1fr);gap:8px 10px;align-items:center;margin-bottom:16px}
-.props .pl{color:var(--mut);font-size:calc(12px*var(--fs))}.props .wide{grid-column:span 3;display:flex;gap:6px;min-width:0}.props .wide .inp{min-width:0}
-.props>*{min-width:0}.props .inp,.props input[type=date],.props input[type=number],.props select:not(.pill):not(.prio){width:100%}
-.sec{margin-bottom:18px}.sec-h{font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+/* details rail */
+.rail-sec{padding:calc(16px*var(--fs)) 0;border-bottom:1px solid var(--line)}.rail-sec:last-child{border-bottom:0}
+.rail-h{margin-top:0;font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;margin-bottom:calc(10px*var(--fs))}
+.props{display:grid;grid-template-columns:calc(82px*var(--fs)) minmax(0,1fr);gap:calc(6px*var(--fs)) 10px;align-items:center}
+.props .pl{color:var(--mut);font-size:calc(12px*var(--fs))}.props .pv{min-width:0;min-height:calc(30px*var(--fs));display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.props>*{min-width:0}.props .inp,.props input[type=date],.props input[type=number],.props select:not(.pill):not(.prio){width:100%;min-width:0;padding:5px 8px}
+.props .pv .btn{margin-left:4px}
+.d-rail .meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.d-rail .meta span:nth-child(odd){color:var(--mut)}
+/* content sections */
+.sec{margin-bottom:calc(26px*var(--fs))}.sec-h{font-size:inherit;margin-top:0;font-weight:600;margin-bottom:calc(8px*var(--fs));display:flex;align-items:center;gap:8px}
+.sec-h .muted{font-weight:400}
 textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical;outline:none;background:var(--surface)}
-.desc{min-height:80px}
-.timecard{border:1px solid var(--line);border-radius:10px;padding:14px}
-.tc-top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.bigclock{font-weight:600;font-size:calc(28px*var(--fs));line-height:1.1}
-.tc-btns{margin-left:auto;display:flex;gap:8px}
+.desc{min-height:calc(110px*var(--fs));max-height:60vh;field-sizing:content;line-height:1.55}
+.subs .cm{display:inline-flex;align-items:center;gap:3px;vertical-align:-1px}
+/* timer card (top of the details rail) */
+.tcard .bigclock{margin:2px 0 4px}.tcard.run .bigclock{color:var(--run-tx)}.tcard.paused .bigclock{color:var(--pz-tx)}
+.tcard .tc-l{display:flex;align-items:center;gap:6px}.tcard.run .pulse{animation:p 1.2s infinite}
+.bigclock{font-weight:600;font-size:calc(26px*var(--fs));line-height:1.15}
+.tc-btns{display:flex;gap:8px;margin-top:calc(12px*var(--fs))}.tc-btns .btn{flex:1;justify-content:center}
+/* narrow drawer (phones): subtask and time-log rows stack as a title line and a details line, so nothing scrolls sideways */
+.drawer{container:drawer/inline-size}
+@container drawer (max-width:600px){
+ #drawer :is(.subs-k,.subs-k tbody,.entries,.entries tbody){display:block}#drawer .entries thead{display:none}
+ #drawer :is(.subs-k,.entries) tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+ #drawer :is(.subs-k,.entries) td{border:0;padding:0;width:auto}
+ #drawer .subs-k tr{position:relative;padding-left:36px}#drawer .subs-k td:first-child{position:absolute;left:0;top:6px}#drawer .subs-k td.nm{flex:1 1 100%;min-width:0}
+ #drawer .rel :is(.subs,.subs tbody){display:block}#drawer .rel .subs tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line2)}#drawer .rel .subs td{border:0;padding:0}#drawer .rel .subs td.nm{flex:1 1 0;min-width:min(100%,180px)}
+ #drawer .entries tr{position:relative;padding-right:36px}#drawer .entries td:nth-child(4){flex:1 1 100%}#drawer .entries td:nth-child(5){position:absolute;right:0;top:5px}#drawer .entries td[colspan]{flex:1 1 100%}
+}
 .prog{height:6px;background:var(--chip);border-radius:4px;overflow:hidden;margin:4px 0 2px}.prog i{display:block;height:100%;background:var(--acc)}
 .prog.over i{background:var(--red)}
 .entries{width:100%;border-collapse:collapse;margin-top:10px;font-size:calc(12.5px*var(--fs))}
 .entries td,.entries th{padding:5px 6px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
 .entries th{color:var(--mut);font-weight:500;font-size:calc(11px*var(--fs))}
 .entries .inl{border:1px solid transparent;background:transparent;padding:2px 4px;border-radius:4px;width:100%;outline:none}
-.entries .inl:hover,.entries .inl:focus{border-color:var(--line);background:var(--surface)}
+.entries .inl:hover{border-color:var(--ab);background:var(--surface)}.entries .inl:focus{border-color:var(--acc);background:var(--surface);box-shadow:0 0 0 3px var(--at1)}
 .entries tr.live td{color:var(--run-tx);font-weight:600}
 .manual{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
@@ -197,17 +232,17 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 .cmt-h{display:flex;gap:6px;align-items:baseline;font-size:calc(12px*var(--fs));margin-bottom:3px}
 .cmt-t{white-space:pre-wrap;word-wrap:break-word}
 .cmt-a{margin-left:auto;display:flex;gap:2px}.cmt-a button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:calc(11.5px*var(--fs));padding:1px 5px;border-radius:4px}
-.cmt-a button:hover{background:var(--hover);color:var(--txt)}.cmt-a button.warn{color:#fff;background:var(--red)}
+.cmt-a button:hover{background:var(--hover);color:var(--txt)}.cmt-a button.warn{color:#fff;background:var(--danger)}
 .composer{margin-top:auto;padding-top:10px}
 .act{display:flex;gap:9px;padding:6px 0;font-size:calc(12.5px*var(--fs));border-bottom:1px dashed var(--chip)}
 .act .when{color:var(--mut);font-size:calc(11.5px*var(--fs));white-space:nowrap;margin-left:auto;padding-left:8px}
 .ei{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:#aab}
 .ei.status{background:var(--acc)}.ei.comment_add,.ei.comment_edit{background:var(--acc)}.ei.comment_delete{background:var(--red)}
 .ei.linked{background:#0e9f9a}.ei.unlinked{background:var(--mut)}
-.blk{display:inline-flex;align-items:center;gap:3px;color:var(--red);font-size:calc(11px*var(--fs));font-weight:600;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.blk{display:inline-flex;align-items:center;gap:3px;color:var(--red-tx);font-size:calc(11px*var(--fs));font-weight:600;margin-left:6px;white-space:nowrap;vertical-align:1px}
 .kc-m .blk{margin-left:0}
 .rel .rg{margin-bottom:4px}.rel .rg-h{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:calc(12px*var(--fs));font-weight:600;margin:4px 0 2px}
-.rel .rg-h.open{color:var(--red)}.rel .rg-n{font-weight:400;font-variant-numeric:tabular-nums}
+.rel .rg-h.open{color:var(--red-tx)}.rel .rg-n{font-weight:400;font-variant-numeric:tabular-nums}
 .rel .subs .icon{padding:3px}.rel-empty{padding:2px 0 8px}
 .rel-jump{display:inline-block;padding:4px 8px 6px;color:var(--acc2);cursor:pointer;font-size:calc(12.5px*var(--fs))}.rel-jump:hover{text-decoration:underline}
 .rp{display:flex;gap:6px;margin-top:4px}.rp .rp-k{flex:none;width:auto}.rp .rp-q{flex:1;min-width:0}
@@ -216,7 +251,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 .rp-o .ttl{overflow:hidden;text-overflow:ellipsis;min-width:0}.rp-o.on{background:var(--hover2)}
 .rp-o .note{margin-left:auto;padding-left:10px;color:var(--mut);font-size:calc(11px*var(--fs))}.rp-e{padding:6px 8px;color:var(--mut)}
 .ei.time{background:var(--run)}.ei.field{background:var(--mut)}.ei.created{background:var(--sbdot)}
-.badge{background:var(--c);color:#fff;font-weight:700;font-size:calc(10px*var(--fs));text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.badge{background:color-mix(in srgb,var(--c) 16%,var(--surface));color:color-mix(in srgb,var(--c) var(--tint-tx),var(--txt));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 32%,transparent);font-weight:700;font-size:calc(10px*var(--fs));text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap}
 /* reports */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .card h3{margin:0 0 4px;font-size:calc(14px*var(--fs))}
@@ -313,7 +348,11 @@ a.lk{color:var(--acc2);cursor:pointer;font-weight:600;text-decoration:none}a.lk:
 .caret-sp{display:inline-block;width:18px}.subt{padding-left:40px!important}tr.subrow{background:var(--subtle)}
 .subc{font-size:calc(10.5px*var(--fs));color:var(--mut);margin-left:6px;border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
 .plbl{font-size:calc(11px*var(--fs));color:var(--mut);margin-left:6px}tr.ctx .ttl{color:var(--mut)}
-.subs{width:100%;border-collapse:collapse;margin-bottom:8px}.subs td{padding:5px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.subs{width:100%;border-collapse:collapse;margin-bottom:8px}
+.rowlink{display:block;width:100%;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit;border-radius:4px}
+.rowlink:hover .ttl{color:var(--acc2)}.subs .overdue svg{vertical-align:-1px;margin-right:3px}
+.od-tag{margin-left:6px;font-size:calc(10.5px*var(--fs));font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--red-tx);background:color-mix(in srgb,var(--red) 12%,var(--surface));border-radius:4px;padding:1px 6px}
+a.btn{text-decoration:none;color:inherit}.subs td{padding:5px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
 .subs tr:hover{background:var(--subtle2)}.subs .nm{width:100%;white-space:normal;cursor:pointer}
 #auth,#boot{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;place-items:center}
 .auth-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px;width:360px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
@@ -359,11 +398,11 @@ kbd{font:calc(11px*var(--fs)) var(--mono);background:rgba(255,255,255,.25);borde
 .props .inp:focus,.props input:focus,.props select:focus,.d-title:focus,textarea:focus{border-color:var(--acc)!important;background:var(--surface);box-shadow:0 0 0 3px var(--at1)}
 .d-title,textarea{transition:border-color .15s,background .15s,box-shadow .15s}
 .props .pl{transition:color .15s}.props .pl:has(+ :hover){color:var(--acc2)}
-.dbtn{width:100%;text-align:left;padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.dbtn{width:100%;text-align:left;padding:5px 8px;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;white-space:nowrap}.dbtn .od-tag{margin-left:0}.dbtn.rem{white-space:normal;text-align:left;flex:1 1 0;width:auto;min-width:0}.props .pv:has(>.dbtn.rem){flex-wrap:nowrap;gap:2px}.dbtn.rem svg{flex:none}
 select.pill,select.prio{transition:box-shadow .15s,filter .15s,border-color .15s}
-select.pill:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent);filter:brightness(1.06)}
+select.pill:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}
 select.prio:hover{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
-.timecard,.cmt-b{transition:border-color .15s,box-shadow .15s}.timecard:hover{border-color:var(--ab2);box-shadow:0 2px 12px var(--shadow)}
+.cmt-b{transition:border-color .15s,box-shadow .15s}
 /* settings */
 .settings{max-width:760px}.stbl{border-collapse:collapse;width:100%;margin:10px 0}
 .stbl td,.stbl th{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line2)}.stbl th{color:var(--mut);font-weight:500;font-size:calc(11.5px*var(--fs))}
@@ -392,8 +431,8 @@ body.rzing{cursor:col-resize;user-select:none}
 .urlrow .inp:hover{border-color:var(--ab);background:var(--at4)}.urlrow .inp:focus{border-color:var(--acc);background:var(--surface);box-shadow:0 0 0 3px var(--at1)}
 .dp-foot{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--subtle)}
 /* delete */
-.delbtn:hover{color:var(--red)!important;border-color:var(--red)!important}
-.delbtn.warn,.icon.warn{opacity:1!important;background:var(--red)!important;color:#fff!important;border-color:var(--red)!important;font-size:calc(11.5px*var(--fs));padding:3px 8px;border-radius:5px}
+.delbtn:hover{color:var(--red-tx)!important;border-color:var(--red-tx)!important}
+.delbtn.warn,.icon.warn{opacity:1!important;background:var(--danger)!important;color:#fff!important;border-color:var(--danger)!important;font-size:calc(11.5px*var(--fs));padding:3px 8px;border-radius:5px}
 .seg2{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.seg2 button{border:0;background:var(--surface);padding:6px 12px;cursor:pointer}
 .seg2 button+button{border-left:1px solid var(--line)}.seg2 button.on{background:var(--acc);color:var(--on-acc)}
 /* board */
@@ -416,7 +455,7 @@ body.rzing{cursor:col-resize;user-select:none}
 .kc{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px 8px;cursor:pointer;
  box-shadow:0 1px 2px rgba(20,20,40,.04);transition:border-color .15s,box-shadow .15s,transform .15s;outline:none}
 .kc:hover{border-color:var(--ab2);box-shadow:0 3px 10px rgba(20,20,40,.07)}
-.kc:focus-visible{border-color:var(--acc);box-shadow:0 0 0 3px var(--at6)}
+.kc:focus-visible{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--at6)}
 .kc.sel{border-color:var(--acc);background:var(--at4)}
 .kc.tracking{border-color:var(--run-b);background:var(--run-t);box-shadow:0 0 0 1px var(--run-b),0 3px 10px var(--shadow)}.kc.tracking.paused{border-color:var(--pz-b);background:var(--pz-bg2);box-shadow:0 0 0 1px var(--pz-b),0 3px 10px var(--shadow)}
 .kc.ctx{background:transparent;border-style:dashed;box-shadow:none}.kc.ctx .kc-t{color:var(--mut)}
@@ -503,9 +542,9 @@ body.rzing{cursor:col-resize;user-select:none}
     <section class="content" id="content"></section>
   </div>
   <div class="overlay" id="overlay" onclick="closeTask()"></div>
-  <aside class="drawer" id="drawer"></aside>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Task" tabindex="-1" inert></aside>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="remt" aria-live="polite"></div>
 <div id="rp" role="dialog" aria-label="Task reminder"></div>
 <div id="dp"></div>
@@ -554,6 +593,7 @@ const I={
  pause:'<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
  stop:'<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>',
  link:'<svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ alert:'<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 4 2.5 20h19z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 10v4M12 17v.01"/></svg>',
  x:'<svg viewBox="0 0 24 24" width="17" height="17"><path stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>',
  expand:'<svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 10V4h6M20 14v6h-6M4 4l6 6M20 20l-6-6"/></svg>',
  bell:'<svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
@@ -747,8 +787,13 @@ function setEntryNote(id,eid,v){task(id).time.find(e=>e.id===eid).note=v;schedul
 function go(v){S.view=v;sbMenu(false);render();}
 function sbMenu(o){const a=document.querySelector('.app');if(!a)return;a.classList.toggle('sbm',!!o);const b=$('.sb-menu');if(b)b.setAttribute('aria-expanded',String(!!o));if(o)setTimeout(()=>$('#sb a.on,#sb a')?.focus(),50);}
 function goProject(i){S.view='list';const p=S.projects[i],was=!S.list.view&&S.list.project===p;toAllTasks();S.list.project=was?'':p;savePrefs();render();}
-function openTask(id){if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();}
-function closeTask(){S.open=null;S.full=false;renderDrawer();if($('#listBody'))renderListBody();}
+/* focus goes into the drawer on open and back to what opened it on close */
+let D_RET=null,D_RET_ID=null;
+function openTask(id){if(!S.open){const ae=document.activeElement;D_RET=ae&&ae!==document.body&&!ae.closest('#drawer')?ae:null;D_RET_ID=id;}
+ if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();
+ const ae=document.activeElement;if(!ae||!ae.closest('#drawer'))$('#drawer').focus({preventScroll:true});}
+function closeTask(){const id=S.open;S.open=null;S.full=false;renderDrawer();if($('#listBody'))renderListBody();
+ const el=D_RET&&D_RET.isConnected?D_RET:document.querySelector(`[data-open="${D_RET_ID||id}"],.kc[data-id="${D_RET_ID||id}"]`);D_RET=D_RET_ID=null;el&&el.focus({preventScroll:true});}
 function render(){renderSidebar();renderTop();renderMain();renderDrawer();scheduleSave();}
 function renderMain(){$('#content').classList.toggle('boardmode',S.view==='list'&&S.list.layout==='board');({list:renderList,reports:renderReports,settings:renderSettings,reminders:renderReminders})[S.view]();}
 function refresh(){scheduleSave();renderSidebar();renderTop();if(S.view==='list'&&$('#listBody'))renderListBody();else renderMain();renderDrawer();}
@@ -923,9 +968,9 @@ function syncTblMin(){const cols=visCols(),sum=40+cols.reduce((a,[k])=>a+(k===RZ
 function statusSelect(t){const s=st(t.status);return `<select class="pill" style="--c:${s.color}" onchange="setField('${t.id}','status',this.value)">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===t.status?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;}
 function prioritySelect(t){const p=pr(t.priority);return `<select class="prio" style="--c:${p.color}" onchange="setField('${t.id}','priority',this.value)">${S.priorities.map(x=>`<option value="${x.id}" ${x.id===t.priority?'selected':''}>⚑ ${x.name}</option>`).join('')}</select>`;}
 function timerBtn(t){const tm=S.timer,mine=tm.taskId===t.id;
- if(mine&&tm.running)return `<button class="tbtn on" title="Pause timer" onclick="event.stopPropagation();pauseTimer()">${I.pause}</button>`;
- if(mine)return `<button class="tbtn paused" title="Resume timer" onclick="event.stopPropagation();resumeTimer()">${I.play}</button>`;
- return `<button class="tbtn" title="Start timer" onclick="event.stopPropagation();startTimer('${t.id}')">${I.play}</button>`;}
+ if(mine&&tm.running)return `<button class="tbtn on" title="Pause timer" aria-label="Pause timer on ${t.id}" onclick="event.stopPropagation();pauseTimer()">${I.pause}</button>`;
+ if(mine)return `<button class="tbtn paused" title="Resume timer" aria-label="Resume timer on ${t.id}" onclick="event.stopPropagation();resumeTimer()">${I.play}</button>`;
+ return `<button class="tbtn" title="Start timer" aria-label="Start timer on ${t.id}" onclick="event.stopPropagation();startTimer('${t.id}')">${I.play}</button>`;}
 function toggleCollapse(id){S.list.collapsed[id]=!S.list.collapsed[id];renderListBody();}
 function rowHTML(t,o={},VC=visCols()){const s=st(t.status),tm=S.timer,ks=kids(t),roll=o.nested&&!t.parentId&&ks.length;
  const mine=tm.taskId===t.id,kidRun=roll&&ks.some(k=>k.id===tm.taskId)&&tm.running;
@@ -934,7 +979,7 @@ function rowHTML(t,o={},VC=visCols()){const s=st(t.status),tm=S.timer,ks=kids(t)
  const subc=ks.length?`<span class="subc" title="Subtasks closed / total">⑂ ${ks.filter(isDone).length}/${ks.length}</span>`:'';
  const plbl=!o.nested&&t.parentId?`<span class="plbl">↳ ${esc(trunc(parentOf(t).title,30))}</span>`:'';
  const C={
-  title:()=>`<td class="c-title ${o.sub?'subt':''}">${caret}<button class="openbtn first" title="Open task details" onclick="openTask('${t.id}')">${I.expand}</button><span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="${esc(t.title)} — click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}${bellTag(t)}${blkTag(t)}<button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button></td>`,
+  title:()=>`<td class="c-title ${o.sub?'subt':''}">${caret}<button class="openbtn first" title="Open task details" aria-label="Open ${t.id}" data-open="${t.id}" onclick="openTask('${t.id}')">${I.expand}</button><span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="${esc(t.title)} — click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}${bellTag(t)}${blkTag(t)}<button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button></td>`,
   status:()=>`<td>${statusSelect(t)}</td>`,
   priority:()=>`<td>${prioritySelect(t)}</td>`,
   project:()=>`<td class="muted">${esc(t.project)}</td>`,
@@ -1035,7 +1080,7 @@ function evText(e){const P=id=>{const s=st(id);return `<span class="badge" style
   case 'comment_edit':return `edited a comment → “${esc(trunc(e.text))}”`;
   case 'comment_delete':return `deleted a comment: “${esc(trunc(e.text,50))}”`;
   case 'time':return `${e.manual?'added a manual time entry of':'tracked'} <b>${fmtDur(e.mins*MIN)}</b>`;
-  case 'linked':case 'unlinked':{const o=task(e.other),nm=esc(trunc(e.title||(o?o.title:''),40)),n=(o?`<a class="lk" onclick="openTask('${esc(o.id)}')">${esc(o.id)}</a>`:`<b>${esc(e.other)}</b>`)+(nm?' '+nm:'');
+  case 'linked':case 'unlinked':{const o=task(e.other),nm=esc(trunc(e.title||(o?o.title:''),40)),n=(o?`<a class="lk" href="#${esc(o.id)}" onclick="event.preventDefault();openTask('${esc(o.id)}')">${esc(o.id)}</a>`:`<b>${esc(e.other)}</b>`)+(nm?' '+nm:'');
    if(e.type==='unlinked')return `removed the relationship with ${n}`;
    return e.rel==='blocks'?`marked this task as blocking ${n}`:e.rel==='blocked_by'?`marked this task as waiting on ${n}`:`linked ${n}`;}}return e.type;}
 /* relationship picker: one per open drawer, kept outside S so it never lands in saved prefs */
@@ -1067,84 +1112,96 @@ function rpPick(tid,cid){const k=RP.k;RP.q='';RP.i=0;
 function relGroups(t){const rs=relsOf(t),G=[['blocked_by','Waiting on',I.blocked],['blocks','Blocking',I.arrow],['link','Related',I.rel]];
  return G.map(([k,lbl,ic])=>{const xs=rs.filter(r=>r.rel===k).map(r=>task(r.id)).filter(Boolean).sort((a,b)=>(isDone(a)-isDone(b))||idNum(a.id)-idNum(b.id));if(!xs.length)return '';
   const open=k==='blocked_by'?xs.filter(x=>!isDone(x)).length:0;
-  return `<div class="rg"><div class="rg-h ${open?'open':''}">${ic}${lbl}<span class="rg-n">${open?`${open} open`:xs.length}</span></div>
-  <table class="subs"><tbody>${xs.map(x=>`<tr><td class="nm" onclick="openTask('${x.id}')"><span class="sq" style="background:${st(x.status).color}"></span><span class="tid">${x.id}</span><span class="ttl ${isDone(x)?'done':''}">${esc(x.title)}</span></td><td><span class="badge" style="--c:${st(x.status).color}">${esc(st(x.status).name)}</span></td><td><button class="icon" title="Remove relationship with ${x.id}" aria-label="Remove relationship with ${x.id}" onclick="delRel('${t.id}','${x.id}')">${I.x}</button></td></tr>`).join('')}</tbody></table></div>`;}).join('');}
+  return `<div class="rg"><h3 class="rg-h ${open?'open':''}">${ic}${lbl}<span class="rg-n">${open?`${open} open`:xs.length}</span></h3>
+  <table class="subs"><tbody>${xs.map(x=>`<tr><td class="nm"><button class="rowlink" onclick="openTask('${x.id}')"><span class="sq" style="background:${st(x.status).color}"></span><span class="tid">${x.id}</span><span class="ttl ${isDone(x)?'done':''}">${esc(x.title)}</span></button></td><td><span class="badge" style="--c:${st(x.status).color}">${esc(st(x.status).name)}</span></td><td><button class="icon" title="Remove relationship with ${x.id}" aria-label="Remove relationship with ${x.id}" onclick="delRel('${t.id}','${x.id}')">${I.x}</button></td></tr>`).join('')}</tbody></table></div>`;}).join('');}
 // Hierarchy rows at the top of Relationships: the parent (with Move to top level), or a pointer to the Subtasks section.
 function hierGroups(t,par,ks){
- if(par)return `<div class="rg"><div class="rg-h">↳ Subtask of</div><table class="subs"><tbody><tr><td class="nm" onclick="openTask('${par.id}')"><span class="sq" style="background:${st(par.status).color}"></span><span class="tid">${par.id}</span><span class="ttl ${isDone(par)?'done':''}">${esc(par.title)}</span></td><td><span class="badge" style="--c:${st(par.status).color}">${esc(st(par.status).name)}</span></td><td><button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button></td></tr></tbody></table></div>`;
- if(ks.length)return `<div class="rg"><div class="rg-h">Parent of<span class="rg-n">${ks.length}</span></div><a class="rel-jump" onclick="$('#subs-sec').scrollIntoView({block:'start',behavior:'smooth'})">${ks.length} subtask${ks.length>1?'s':''}, listed under Subtasks ↑</a></div>`;
+ if(par)return `<div class="rg"><h3 class="rg-h">↳ Subtask of</h3><table class="subs"><tbody><tr><td class="nm"><button class="rowlink" onclick="openTask('${par.id}')"><span class="sq" style="background:${st(par.status).color}"></span><span class="tid">${par.id}</span><span class="ttl ${isDone(par)?'done':''}">${esc(par.title)}</span></button></td><td><span class="badge" style="--c:${st(par.status).color}">${esc(st(par.status).name)}</span></td><td><button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button></td></tr></tbody></table></div>`;
+ if(ks.length)return `<div class="rg"><h3 class="rg-h">Parent of<span class="rg-n">${ks.length}</span></h3><a class="rel-jump" href="#subs-sec" onclick="event.preventDefault();$('#subs-sec').scrollIntoView({block:'start',behavior:'smooth'});$('#st-new')?.focus({preventScroll:true})">${ks.length} subtask${ks.length>1?'s':''}, listed under Subtasks ↑</a></div>`;
  return '';}
 function blkTag(t){const b=blockersOf(t);if(!b.length)return '';
  return `<span class="blk" title="Waiting on ${esc(b.map(x=>x.id+' '+x.title).join(', '))}">${I.blocked}${b.length>1?b.length:'Blocked'}</span>`;}
 const FOC='input,select,textarea,button,a[href]';
-function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.closest('#drawer'),key=inD&&ae.dataset.f,idx=inD&&!key?[...$('#drawer').querySelectorAll(FOC)].indexOf(ae):-1;
+function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.closest('#drawer')&&$('#drawer').dataset.t===S.open,key=inD&&ae.dataset.f,idx=inD&&!key?[...$('#drawer').querySelectorAll(FOC)].indexOf(ae):-1;
  let a0,a1;try{a0=ae.selectionStart;a1=ae.selectionEnd;}catch(e){}
- const was=$('#drawer').dataset.t,sc=[...$('#drawer').querySelectorAll('.d-body,.d-main,.d-side')].map(x=>x.scrollTop);
- _renderDrawer();$('#drawer').dataset.t=S.open||'';
- if(S.open&&was===S.open)$('#drawer').querySelectorAll('.d-body,.d-main,.d-side').forEach((x,i)=>{if(sc[i]!=null)x.scrollTop=sc[i];});
+ const was=$('#drawer').dataset.t,sc=[...$('#drawer').querySelectorAll('.d-body,.d-rail,.d-feed')].map(x=>x.scrollTop);
+ _renderDrawer();$('#drawer').dataset.t=S.open||'';fitTitle($('#drawer .d-title'));
+ if(S.open&&was===S.open)$('#drawer').querySelectorAll('.d-body,.d-rail,.d-feed').forEach((x,i)=>{if(sc[i]!=null)x.scrollTop=sc[i];});
  if(key){const el=$(`#drawer [data-f="${key}"]`);if(el){el.focus();try{if(a0!=null)el.setSelectionRange(a0,a1);}catch(e){}}}
  else if(idx>=0){const el=$('#drawer').querySelectorAll(FOC)[idx];el&&el.focus();}}
+/* the title is a textarea so long names wrap; size it where field-sizing:content is unsupported */
+const FS_OK=window.CSS&&CSS.supports('field-sizing','content');
+function fitTitle(el){if(!el||FS_OK)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
 function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
- if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';return;}
+ const bg=[$('#sb'),$('.main')];
+ if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';d.inert=true;bg.forEach(x=>x&&(x.inert=false));return;}
  const t=task(S.open),tm=S.timer,mine=tm.taskId===t.id,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t),rels=relsOf(t);
  if(!rpKinds(t).some(([k])=>k===RP.k))RP.k='link';
- if(!rpKinds(t).some(([k])=>k===RP.k))RP.k='link';
- d.classList.add('open');d.classList.toggle('full',S.full);ov.classList.add('open');
+ d.classList.add('open');d.classList.toggle('full',S.full);ov.classList.add('open');d.inert=false;bg.forEach(x=>x&&(x.inert=true));d.setAttribute('aria-label',`${t.id} ${t.title}`);
  const pct=t.estimate?Math.min(100,ms/(t.estimate*HOUR)*100):0;
  const btns=!mine?`<button class="btn primary big" onclick="startTimer('${t.id}')">${I.play} Start timer</button>`
   :tm.running?`<button class="btn big" onclick="pauseTimer()">${I.pause} Pause</button><button class="btn danger big" onclick="stopTimer()">${I.stop} Stop</button>`
   :`<button class="btn primary big" onclick="resumeTimer()">${I.play} Resume</button><button class="btn danger big" onclick="stopTimer()">${I.stop} Stop</button>`;
- const other=tm.taskId&&!mine?`<div class="muted small" style="margin:-4px 0 8px">Starting will stop the running timer on ${tm.taskId}.</div>`:'';
+ const other=tm.taskId&&!mine?`<div class="muted small" style="margin-top:8px">Starting will stop the running timer on ${tm.taskId}.</div>`:'';
  const ents=[...t.time].sort((a,b)=>b.start-a.start);
  const entRows=(mine&&tm.running?`<tr class="live"><td>${new Date(tm.segStart).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${hm(tm.segStart)} – now</td><td data-tick="seg">${fmtClock(now()-tm.segStart)}</td><td>Running…</td><td></td></tr>`:'')+
   ents.map(e=>`<tr><td>${new Date(e.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${hm(e.start)} – ${hm(e.end)}${e.manual?' <span class="tag">manual</span>':''}</td><td><b>${fmtDur(e.end-e.start)}</b></td>
-  <td style="width:100%"><input class="inl" placeholder="Add note…" value="${esc(e.note)}" onchange="setEntryNote('${t.id}','${e.id}',this.value)"></td>
-  <td><button class="icon" title="Delete entry" onclick="delEntry('${t.id}','${e.id}')" style="${S.confirm===e.id?'color:#fff;background:var(--red)':''}">${S.confirm===e.id?'Confirm':I.x}</button></td></tr>`).join('');
+  <td style="width:100%"><input class="inl" placeholder="Add note…" aria-label="Note for ${hm(e.start)} entry" value="${esc(e.note)}" onchange="setEntryNote('${t.id}','${e.id}',this.value)"></td>
+  <td><button class="icon" title="Delete entry" aria-label="${S.confirm===e.id?'Confirm delete':'Delete'} ${hm(e.start)} entry" onclick="delEntry('${t.id}','${e.id}')" style="${S.confirm===e.id?'color:#fff;background:var(--danger)':''}">${S.confirm===e.id?'Confirm':I.x}</button></td></tr>`).join('');
  const comments=t.comments.map(c=>`<div class="cmt"><div class="av">E</div><div class="cmt-b">
   <div class="cmt-h"><b>You</b><span class="muted" title="${new Date(c.at).toLocaleString()}">${fmtDT(c.at)} · ${rel(c.at)}</span>${c.edited?`<span class="muted" title="${new Date(c.edited).toLocaleString()}">(edited ${fmtDT(c.edited)})</span>`:''}
   <span class="cmt-a"><button onclick="S.editing='${c.id}';renderDrawer()">Edit</button><button class="${S.confirm===c.id?'warn':''}" onclick="delComment('${t.id}','${c.id}')">${S.confirm===c.id?'Confirm delete':'Delete'}</button></span></div>
   ${S.editing===c.id?`<textarea id="ce-${c.id}" rows="3">${esc(c.text)}</textarea><div class="row" style="margin-top:6px"><button class="btn primary sm" onclick="saveComment('${t.id}','${c.id}')">Save</button><button class="btn sm" onclick="S.editing=null;renderDrawer()">Cancel</button></div>`:`<div class="cmt-t">${esc(c.text)}</div>`}
   </div></div>`).join('')||'<div class="muted" style="padding:10px 0">No comments yet.</div>';
  const acts=[...t.activity].sort((a,b)=>b.at-a.at).map(e=>`<div class="act"><span class="ei ${e.type}"></span><div><b>You</b> ${evText(e)}</div><span class="when" title="${new Date(e.at).toLocaleString()}">${fmtDT(e.at)}</span></div>`).join('');
- d.innerHTML=`<div class="d-head"><span class="muted">${esc(t.project)} /</span>${par?`<a class="lk" onclick="openTask('${par.id}')">${par.id} ${esc(trunc(par.title,32))}</a><span class="muted">›</span>`:''}<b>${t.id}</b><span class="sp"></span>
-  <button class="icon ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Click again to delete${ks.length?` (+${ks.length} subtask${ks.length>1?'s':''})`:''}`:I.trash}</button>
-  <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
-  <button class="icon" title="Close (Esc)" onclick="closeTask()">${I.x}</button></div>
- <div class="d-body"><div class="d-main">
-  <input class="d-title" data-f="title" value="${esc(t.title)}" placeholder="Task name" onchange="setField('${t.id}','title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">
-  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
-  <div class="props">
-   <span class="pl">Status</span><div>${statusSelect(t).replace('<select','<select data-f="status"')}</div>
-   <span class="pl">Priority</span><div>${prioritySelect(t).replace('<select','<select data-f="priority"')}</div>
-   <span class="pl">Project</span><select data-f="project" onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select>
-   <span class="pl">Tags</span><input class="inp" data-f="tags" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)">
-   <span class="pl">Start date</span><button class="dbtn" data-dp data-f="dstart" onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
-   <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp data-f="ddue" onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
-   ${remField(t)}
-   <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
-   <span class="pl">Created</span><span class="muted">${fmtDT(t.created)}</span>
-   <span class="pl">Last updated</span><span class="muted">${fmtDT(t.updated)}</span>
+ const dueOver=t.due&&t.due<today()&&!isDone(t);
+ d.innerHTML=`<div class="d-head"><div class="d-crumbs"><span class="muted cx">${esc(t.project)}</span><span class="muted">/</span>${par?`<a class="lk" href="#${par.id}" title="${esc(par.title)}" onclick="event.preventDefault();openTask('${par.id}')"><span>${par.id}</span><span class="cx">${esc(trunc(par.title,32))}</span></a><span class="muted">›</span>`:''}<b>${t.id}</b></div><span class="sp"></span>
+  <button class="icon ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" aria-label="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Click again to delete${ks.length?` (+${ks.length} subtask${ks.length>1?'s':''})`:''}`:I.trash}</button>
+  <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" aria-label="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
+  <button class="icon" title="Close (Esc)" aria-label="Close" onclick="closeTask()">${I.x}</button></div>
+ <div class="d-body">
+ <div class="d-top">
+  <textarea class="d-title" data-f="title" rows="1" placeholder="Task name" aria-label="Task name" oninput="fitTitle(this)" onchange="setField('${t.id}','title',this.value.replace(/\\s*\\n\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">${esc(t.title)}</textarea>
+  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" aria-label="Task URL" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
+ </div>
+ <aside class="d-rail" aria-label="Task details">
+  <div class="rail-sec tcard ${mine?(tm.running?'run':'paused'):''}">
+   <div class="tc-l muted small">${mine?`<span class="pulse"></span>${tm.running?'Tracking now':'Paused'}`:'Time tracked'}</div>
+   <div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div>
+   ${ks.length?`<div class="muted small"><b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> including subtasks</div>`:''}
+   <div class="tc-btns">${btns}</div>${other}
   </div>
-  <div class="sec"><div class="sec-h">Description</div><textarea class="desc" data-f="desc" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
-  ${t.parentId?'':`<div class="sec" id="subs-sec"><div class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</div>
+  <div class="rail-sec"><h2 class="rail-h">Details</h2><div class="props">
+   <span class="pl">Status</span><div class="pv">${statusSelect(t).replace('<select','<select data-f="status" aria-label="Status"')}</div>
+   <span class="pl">Priority</span><div class="pv">${prioritySelect(t).replace('<select','<select data-f="priority" aria-label="Priority"')}</div>
+   <span class="pl">Project</span><div class="pv"><select data-f="project" aria-label="Project" onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+   <span class="pl">Tags</span><div class="pv"><input class="inp" data-f="tags" aria-label="Tags" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)"></div>
+   <span class="pl">Start date</span><div class="pv"><button class="dbtn" data-dp data-f="dstart" aria-label="Start date" onclick="openDP(event,'${t.id}','start')">${I.cal} ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button></div>
+   <span class="pl">Due date</span><div class="pv"><button class="dbtn ${dueOver?'overdue':''}" data-dp data-f="ddue" aria-label="Due date" onclick="openDP(event,'${t.id}','due')">${I.cal} ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}${dueOver?'<span class="od-tag">Overdue</span>':''}</button></div>
+   ${remField(t)}
+  </div></div>
+  <div class="rail-sec meta small"><span>Created</span><span>${fmtDT(t.created)}</span><span>Updated</span><span>${fmtDT(t.updated)}</span></div>
+ </aside>
+ <div class="d-main">
+  <div class="sec"><h2 class="sec-h">Description</h2><textarea class="desc" data-f="desc" aria-label="Description" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
+  ${t.parentId?'':`<div class="sec" id="subs-sec"><h2 class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</h2>
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--acc)"></i></div>
-   <table class="subs"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm">💬 ${k.comments.length}</span>`:''}</td><td>${statusSelect(k)}</td><td>${prioritySelect(k)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
-   <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
-  <div class="sec rel"><div class="sec-h">Relationships${rels.length+(par?1:0)?` <span class="muted small">${rels.length+(par?1:0)}</span>`:''}</div>
+   <table class="subs subs-k"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm"><button class="rowlink" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm" title="${k.comments.length} comment${k.comments.length>1?'s':''}">${I.cmt}${k.comments.length}<span class="sr-only"> comment${k.comments.length>1?'s':''}</span></span>`:''}</button></td><td>${statusSelect(k).replace('<select',`<select aria-label="Status of ${k.id}"`)}</td><td>${prioritySelect(k).replace('<select',`<select aria-label="Priority of ${k.id}"`)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?(k.due<today()&&!isDone(k)?`${I.alert}<span class="sr-only">Overdue, due </span>`:'')+fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
+   <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" aria-label="New subtask" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
+  <div class="sec rel"><h2 class="sec-h">Relationships${rels.length+(par?1:0)?` <span class="muted small">${rels.length+(par?1:0)}</span>`:''}</h2>
    ${hierGroups(t,par,ks)}${rels.length?relGroups(t):par||ks.length?'':`<div class="muted small rel-empty">Set a parent, link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
    <div class="rp"><select class="inp rp-k" data-f="rpk" aria-label="Relationship type" onchange="RP.k=this.value;RP.i=0;const q=$('#rp-q');q.focus();RP.open=true;rpList()">${rpKinds(t).map(([k,l])=>`<option value="${k}" ${k===RP.k?'selected':''}>${l}</option>`).join('')}</select>
     <input class="inp rp-q" id="rp-q" data-f="rpq" value="${esc(RP.q)}" placeholder="Search tasks by ID or name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rp-l" aria-expanded="false" aria-label="Task to relate"
      oninput="RP.q=this.value;RP.i=0;RP.open=true;rpList()" onfocus="RP.open=true;rpList()" onblur="RP.open=false;rpList()" onkeydown="rpKey(event,'${t.id}')"></div>
    <div id="rp-l" class="rp-l" role="listbox" aria-label="Matching tasks"></div></div>
-  <div class="sec timecard"><div class="tc-top"><div><div class="muted small">Total time tracked</div><div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div></div><div class="tc-btns">${btns}</div></div>
-   ${other}
+  <div class="sec"><h2 class="sec-h">Time log ${t.time.length?`<span class="muted small">${t.time.length} entr${t.time.length>1?'ies':'y'} · <b data-tick="task:${t.id}">${fmtDur(ms)}</b></span>`:''}</h2>
    <table class="entries"><thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Note</th><th></th></tr></thead><tbody>${entRows||'<tr><td colspan="5" class="muted">No time tracked yet.</td></tr>'}</tbody></table>
-   <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" value="${today()}"><input type="time" id="me-a"><span>–</span><input type="time" id="me-b"><input class="inp" id="me-n" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
+   <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" aria-label="Date" value="${today()}"><input type="time" id="me-a" aria-label="From"><span>–</span><input type="time" id="me-b" aria-label="To"><input class="inp" id="me-n" aria-label="Note" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
   </div>
  </div>
- <div class="d-side"><div class="tabs"><button class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
-  ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
- </div></div>`;}
+ <section class="d-feed" aria-label="Comments and activity"><div class="tabs"><button aria-pressed="${S.tab==='comments'}" class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button aria-pressed="${S.tab==='activity'}" class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
+  ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" aria-label="New comment" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
+ </section></div>`;}
 
 /* ---------- reports ---------- */
 let lastEvs=[];
@@ -1215,12 +1272,12 @@ function renderReports(){const R=S.report,[a,b]=range();
  if(!evs.length)body=`<div class="rep-empty"><b>Nothing counts as work in ${esc(repRangeLabel(a,b))}</b><span>Try a longer period, or count more kinds of activity.</span><div class="row">${act!=='all'?`<button class="btn sm" onclick="repPreset('all')">Count everything</button>`:''}${R.preset!=='30d'?`<button class="btn sm" onclick="repPeriod('30d')">Last 30 days</button>`:''}</div></div>`;
  else if(R.mode==='task')body=`<div class="tblwrap"><table class="tbl rep-tbl"><thead><tr><th class="c-tg"><span class="sr">Details</span></th><th>Task</th><th>Status now</th><th>What happened</th><th class="r">Time in range</th><th class="c-last">Last activity</th></tr></thead><tbody>
   ${groups.map(g=>{const s=st(g.t.status),open=!!R.expanded[g.t.id],ms=msIn(g.t,a,b);return `<tr onclick="repToggle('${g.t.id}')"><td class="c-tg"><button class="icon rep-tg" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} ${g.evs.length} event${g.evs.length>1?'s':''} for ${g.t.id}" onclick="event.stopPropagation();repToggle('${g.t.id}')">${I.chev}</button></td>
-   <td class="c-task"><span class="tid">${g.t.id}</span><a class="lk" onclick="event.stopPropagation();openTask('${g.t.id}')">${esc(g.t.title)}</a><div class="meta">${esc(g.t.project||'No project')}${g.t.parentId?` · subtask of ${esc(parentOf(g.t).title)}`:''}</div></td>
+   <td class="c-task"><span class="tid">${g.t.id}</span><a class="lk" href="#${g.t.id}" onclick="event.preventDefault();event.stopPropagation();openTask('${g.t.id}')">${esc(g.t.title)}</a><div class="meta">${esc(g.t.project||'No project')}${g.t.parentId?` · subtask of ${esc(parentOf(g.t).title)}`:''}</div></td>
    <td class="c-st"><span class="badge" style="--c:${s.color}">${esc(s.name)}</span></td><td class="c-what">${chips(g)}</td><td class="c-time num">${ms?fmtDur(ms):'<span class="muted">—</span>'}</td><td class="c-last">${fmtDT(g.evs[0].at)}</td></tr>
    ${open?`<tr class="det"><td></td><td colspan="5">${g.evs.map(e=>`<div class="act"><span class="ei ${e.type}"></span><div>${evText(e)}</div><span class="when">${fmtDT(e.at)}</span></div>`).join('')}</td></tr>`:''}`;}).join('')}</tbody></table></div>`;
  else{const byDay={};evs.forEach(e=>{const k=dstr(e.at);(byDay[k]=byDay[k]||[]).push(e);});
   body='<div class="rep-tl">'+Object.keys(byDay).map(k=>{const es=byDay[k];return `<div class="tl-day">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}<span>${es.length} event${es.length>1?'s':''}</span></div>`+
-   es.map(e=>`<div class="tl-ev"><span class="t">${hm(e.at)}</span><span class="ei ${e.type}"></span><div><a class="lk" onclick="openTask('${e.task.id}')">${e.task.id} · ${esc(e.task.title)}</a> — ${evText(e)}</div></div>`).join('');}).join('')+'</div>';}
+   es.map(e=>`<div class="tl-ev"><span class="t">${hm(e.at)}</span><span class="ei ${e.type}"></span><div><a class="lk" href="#${e.task.id}" onclick="event.preventDefault();openTask('${e.task.id}')">${e.task.id} · ${esc(e.task.title)}</a> — ${evText(e)}</div></div>`).join('');}).join('')+'</div>';}
  const perDay=worked?totalMs/worked:0;
  $('#content').innerHTML=`<div class="rep">
  <div class="rep-bar">
@@ -1446,7 +1503,7 @@ function qkRun(k,open){const x=qkItems().filter(y=>!y.h)[k];if(!x)return;qkClose
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.app.sbm')){sbMenu(false);return;}const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
  if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){if(qkReady()){e.preventDefault();$('#qk').hidden?qkOpen():qkClose();}return;}
  if(!$('#qk').hidden)return;
- if(e.key==='Escape'){if(RMP){closeRP();return;}if(DP){closeDP();return;}if(S.open&&!typing)closeTask();return;}
+ if(e.key==='Escape'){if(RMP){closeRP();return;}if(DP){closeDP();return;}if(S.open&&typing&&document.activeElement.closest('#drawer')){document.activeElement.blur();$('#drawer').focus({preventScroll:true});return;}if(S.open&&!typing)closeTask();return;}
  if((e.key==='t'||e.key==='T')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&S.view==='list'&&SY.user&&$('#auth').style.display!=='grid'){e.preventDefault();newTask();}
  if((e.key==='r'||e.key==='R')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&SY.user&&$('#auth').style.display!=='grid'){e.preventDefault();remNew();}});
 /* ---------- reminders (fire while WorkTrack is open in any tab; missed ones show when it next opens) ---------- */
@@ -1547,7 +1604,7 @@ function renderToasts(){const el=$('#remt');if(!el)return;
  const ids=RT.filter(id=>{const r=remById(id);return r&&r.status==='pending'&&remEff(r)<=now();});RT.length=0;RT.push(...ids);
  el.innerHTML=ids.slice(0,4).map(id=>{const r=remById(id),t=remTask(r),late=now()-remEff(r)>2*MIN;
   return `<div class="rt" role="alert"><div class="rt-h"><span class="rt-ic">${I.bell}</span><b>${esc(remTitle(r))}</b><button class="icon" title="Hide (it stays in Reminders)" onclick="dropToast('${id}')">${I.x}</button></div>
-  ${t?`<a class="lk small" onclick="openTask('${t.id}')">${t.id}${r.title?' · '+esc(trunc(t.title,42)):''}</a>`:''}
+  ${t?`<a class="lk small" href="#${t.id}" onclick="event.preventDefault();openTask('${t.id}')">${t.id}${r.title?' · '+esc(trunc(t.title,42)):''}</a>`:''}
   <div class="muted small">${late?'Was due ':''}${fmtWhen(remEff(r))}${r.repeat!=='none'?' · ↻ '+REPL[r.repeat]:''}</div>${r.note?`<div class="small rt-n">${esc(r.note)}</div>`:''}
   <div class="rt-a"><span class="muted small">Snooze</span><button class="btn sm" onclick="remSnooze('${id}','10')">10 min</button><button class="btn sm" onclick="remSnooze('${id}','60')">1 h</button><button class="btn sm" onclick="remSnooze('${id}','tmr')">Tomorrow</button><span class="sp"></span><button class="btn sm primary" onclick="remDone('${id}')">✓ Done</button></div></div>`;}).join('')
   +(ids.length>4?`<div class="rt more" onclick="go('reminders')">+${ids.length-4} more due · open Reminders</div>`:'');}
@@ -1571,7 +1628,7 @@ function renderReminders(){const f=S.rf,pend=S.reminders.filter(r=>r.status==='p
  const done=S.reminders.filter(r=>r.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
  const item=r=>{const t=remTask(r),od=remOverdue(r),e=remEff(r),dn=r.status==='done';
   return `<div class="ri ${od?'od':''} ${dn?'dn':''}"><span class="ri-ic">${I.bell}</span><div class="ri-m">
-  <div class="ri-t">${esc(remTitle(r))}${t?` <a class="tchip" onclick="openTask('${t.id}')" title="Open task">${t.id}${r.title?' · '+esc(trunc(t.title,40)):''}</a>`:''}</div>
+  <div class="ri-t">${esc(remTitle(r))}${t?` <a class="tchip" href="#${t.id}" onclick="event.preventDefault();openTask('${t.id}')" title="Open task">${t.id}${r.title?' · '+esc(trunc(t.title,40)):''}</a>`:''}</div>
   <div class="ri-s"><span class="${od?'overdue':''}">${dn?'Done '+fmtWhen(r.doneAt||e):fmtWhen(e)+' · '+relWhen(e)}</span>${r.snooze&&!dn?'<span class="rb">snoozed</span>':''}${r.repeat!=='none'?`<span class="rb">↻ ${REPL[r.repeat]}</span>`:''}${r.anchor==='due'?`<span class="rb">${r.days?r.days+' day before due':'on due date'}</span>`:''}</div>
   ${r.note?`<div class="ri-n">${esc(r.note)}</div>`:''}</div>
   <div class="ri-a">${dn?`<button class="btn sm" onclick="remReopen('${r.id}')">Reopen</button>`:`<details class="dd"><summary>Snooze</summary><div class="dd-menu dd-r"><label onclick="remSnooze('${r.id}','10')">10 minutes</label><label onclick="remSnooze('${r.id}','60')">1 hour</label><label onclick="remSnooze('${r.id}','tmr')">Tomorrow 9 am</label></div></details><button class="btn sm" onclick="remDone('${r.id}')" title="${r.repeat!=='none'?'Done for now. It moves to the next time.':'Mark done'}">✓ Done</button>`}
@@ -1612,7 +1669,9 @@ function setTaskRem(id,o){const t=task(id),cur=taskRems(id);if(!t)return;
 function rpVals(){return {repeat:($('#rp-rep')||{}).value||'none',note:(($('#rp-note')||{}).value||'').trim()};}
 function openRP(ev,id){ev.stopPropagation&&ev.stopPropagation();const cur=liveRem(id);
  RMP={id,r:ev.currentTarget.getBoundingClientRect(),at:cur?cur.at:null,repeat:cur?cur.repeat:'none',note:cur?cur.note:''};renderRP();setTimeout(()=>{const e=$('#rp-at');e&&e.focus();},30);}
-function closeRP(){RMP=null;const el=$('#rp');if(el){el.style.display='none';el.innerHTML='';}}
+function closeRP(){const id=RMP&&RMP.id;RMP=null;const el=$('#rp');if(el){el.style.display='none';el.innerHTML='';}
+ /* back to the Reminder field when the picker was opened from the task drawer */
+ if(id&&S.open===id&&!document.activeElement?.closest('#drawer')){const b=$('#drawer [data-f=rem]')||$('#drawer');b.focus({preventScroll:true});}}
 function rpPreset(k){const t=task(RMP.id),v=rpVals();
  if(k==='due0'||k==='due1'){if(!t.due)return flash('Set a due date first');const days=k==='due1'?1:0;setTaskRem(RMP.id,{...v,at:anchorAt(t,days,'09:00'),anchor:'due',days,time:'09:00'});}
  else setTaskRem(RMP.id,{...v,at:+k});closeRP();}
@@ -1635,7 +1694,7 @@ function renderRP(){const el=$('#rp');if(!RMP)return;const t=task(RMP.id);if(!t)
  el.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';el.style.top=(r.bottom+6+H>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';}
 document.addEventListener('mousedown',e=>{if(RMP&&!$('#rp').contains(e.target)&&!e.target.closest('[data-rp]'))closeRP();});
 function remField(t){const cur=liveRem(t.id),od=cur&&remOverdue(cur);
- return `<span class="pl">Reminder</span><div class="wide"><button class="dbtn ${od?'overdue':''}" data-rp data-f="rem" onclick="openRP(event,'${t.id}')">${I.bell} ${cur?esc(remLabel(cur)):'<span class="muted">None · click to set (or press R)</span>'}</button>${cur?`<button class="icon" title="Mark done" onclick="remDone('${cur.id}')">✓</button>`:''}</div>`;}
+ return `<span class="pl">Reminder</span><div class="pv"><button class="dbtn rem ${od?'overdue':''}" data-rp data-f="rem" aria-label="Reminder${cur?': '+esc(remLabel(cur)):': none'}" aria-haspopup="dialog" onclick="openRP(event,'${t.id}')">${I.bell} ${cur?esc(remLabel(cur)):'<span class="muted">None · click to set (or press R)</span>'}</button>${cur?`<button class="icon" title="Mark done" aria-label="Mark reminder done" onclick="remDone('${cur.id}')">✓</button>`:''}</div>`;}
 /* ---------- date picker (ClickUp-style) ---------- */
 let DP=null;
 const wkShort=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short'});
@@ -1662,7 +1721,7 @@ function renderDP(){const el=$('#dp');if(!DP)return;if(!task(DP.id))return close
  el.innerHTML=`<div class="dp-tabs">${tab('start')}${tab('due')}</div><div class="dp-body"><div class="dp-pre">${pres}</div>
   <div class="dp-cal"><div class="dp-h"><b>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><span class="sp"></span><button class="btn ghost sm" onclick="dpToday()">Today</button><button class="icon" onclick="dpMonth(-1)">▲</button><button class="icon" onclick="dpMonth(1)">▼</button></div>
   <div class="dp-g">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="dp-w">${x}</div>`).join('')}${cells}</div></div></div>
- ${t.start&&t.due&&t.due<t.start?'<div class="dp-foot"><b class="small" style="color:var(--red)">Due date is before the start date</b></div>':''}`;
+ ${t.start&&t.due&&t.due<t.start?'<div class="dp-foot"><b class="small" style="color:var(--red-tx)">Due date is before the start date</b></div>':''}`;
  el.style.display='block';const W=el.offsetWidth,H=el.offsetHeight,r=DP.r;
  el.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';
  el.style.top=(r.bottom+6+H>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';}
@@ -1681,7 +1740,7 @@ document.addEventListener('mousedown',e=>{if(DP&&!$('#dp').contains(e.target)&&!
 function toggleSB(){S.sbc=!S.sbc;savePrefs();renderSidebar();}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 const curTheme=()=>S.theme==='system'?(darkMQ.matches?'dark':'light'):S.theme;
-function applyAppearance(){document.documentElement.dataset.theme=curTheme();document.documentElement.style.setProperty('--fs',S.fs);}
+function applyAppearance(){document.documentElement.dataset.theme=curTheme();document.documentElement.style.setProperty('--fs',S.fs);if(typeof layoutDrawer==='function')layoutDrawer();}
 darkMQ.addEventListener('change',()=>{if(S.theme==='system'){applyAppearance();if(SY.user)renderSidebar();}});
 function setTheme(t){S.theme=t;savePrefs();applyAppearance();render();}
 function setFS(v){S.fs=v;savePrefs();applyAppearance();render();}
@@ -1763,6 +1822,9 @@ setInterval(()=>{if(SY.user&&!SY.saving&&diff().n)flush();},10000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!SY.user||SY.saving||now()-SY.lastLoad<30000)return;
  if(diff().n)return flush();try{await loadAll();applyStop();render();}catch(e){console.error(e);}});
 window.addEventListener('beforeunload',e=>{if(SY.user&&(SY.saving||diff().n)){flush();e.preventDefault();e.returnValue='';}});
+/* drawer layout: 1, 2 or 3 columns from its width, measured in unscaled px so a larger text size stacks sooner */
+function layoutDrawer(){const d=$('#drawer');if(!d)return;const w=d.getBoundingClientRect().width/S.fs;d.dataset.cols=w<720?1:w<1440?2:3;fitTitle($('#drawer .d-title'));}
+new ResizeObserver(layoutDrawer).observe($('#drawer'));
 loadPrefs();
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session)onSignedIn(session.user);else{$('#boot').style.display='none';showAuth();}
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&SY.user)location.reload();});})();
