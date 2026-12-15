@@ -127,6 +127,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fx{display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer;flex:none}.fx:hover{background:var(--hover);color:var(--txt)}.fx svg{width:11px;height:11px}
 .fadd summary{border-style:dashed!important;border-radius:999px!important;color:var(--mut);display:inline-flex;align-items:center;gap:5px;padding:4px 11px!important}.fadd summary::after{content:none}.fadd summary:hover{color:var(--acc2);border-color:var(--ab)!important}
 .dd.vb-more summary::after,.fchip .dd summary::after,.dd.fadd summary::after{content:none}
+.dd-menu.fm{min-width:230px;max-width:calc(100vw - 32px);max-height:min(70vh,440px);overflow-y:auto}.fadd .dd-menu{max-height:min(70vh,520px);overflow-y:auto}
+.fm .fop,.fm .fq{width:100%;margin:0 0 6px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);color:var(--txt);outline:none}
+.fm .fop:focus,.fm .fq:focus{border-color:var(--acc)}.fm .fopts label[hidden]{display:none}
+.fm .mi[aria-pressed=true]{font-weight:600;color:var(--acc2)}.fm .mi[aria-pressed=true]::after{content:'✓';margin-left:auto;padding-left:12px}
+.fm .frow{display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--txt2);white-space:nowrap}.fm .frow:first-of-type{border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.fm .frow label{padding:0;min-width:0;cursor:default}.fm .frow label:hover{background:transparent}.fm .frow input[type=number]{width:72px}.fm .frow input[type=date]{flex:1}
+.fsep{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .dd.vb-more summary{display:grid;place-items:center;line-height:1}
 @media (max-width:640px){.vbar{flex-wrap:wrap}.vb-act{width:100%;justify-content:flex-end}.toolbar .search-w{flex:1}.toolbar .search-w .search{width:100%}}.chk{display:flex;align-items:center;gap:5px;color:var(--txt2);cursor:pointer}
 .dd{position:relative}.dd summary{list-style:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;background:var(--surface);user-select:none}
@@ -167,19 +174,24 @@ select.prio:hover{border-color:var(--line)}select.prio option{color:var(--opt)}
 .drawer{--dh:calc(50px*var(--fs));--gut:calc(26px*var(--fs));position:fixed;top:0;right:0;bottom:0;width:min(calc(960px*var(--fs)),96vw);background:var(--surface);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease,width .22s ease;z-index:40;display:flex;flex-direction:column}
 .drawer.open{transform:none}.drawer.full{width:calc(100vw - 40px)}
 /* header: breadcrumb + actions */
-.d-head{display:flex;align-items:center;gap:4px;height:var(--dh);padding:0 10px 0 var(--gut);border-bottom:1px solid var(--line);flex:none}
+.d-head{order:-1;display:flex;align-items:center;gap:4px;height:var(--dh);padding:0 10px 0 var(--gut);border-bottom:1px solid var(--line);flex:none}
 .d-crumbs{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.d-crumbs>*{flex:none}.d-crumbs .cx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .d-crumbs .lk{flex:0 1 auto;min-width:0;display:flex;gap:5px}
 .d-head .icon{min-width:32px;height:32px}
 /* body: one scroll container; layout picked from the drawer width (data-cols, set by a ResizeObserver)
-   1 column: top / details / content / comments   2: content left, details rail right   3: content, comments, details */
-.d-body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "rail" "main" "feed";align-content:start}
+   1 column: top / description / details / content / comments   2: content left, details rail right   3: content, comments, details
+   The markup runs top, desc, rail, main, feed: that is the Tab order (name, URL, description, details, timer, subtasks…) */
+.d-body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "desc" "rail" "main" "feed";align-content:start}
 .d-top{grid-area:top;padding:calc(22px*var(--fs)) var(--gut) 0}
+.d-desc{grid-area:desc;padding:calc(8px*var(--fs)) var(--gut) 0}
 .d-main{grid-area:main;padding:calc(8px*var(--fs)) var(--gut) calc(4px*var(--fs))}
-.d-rail{grid-area:rail;margin:calc(4px*var(--fs)) var(--gut) calc(18px*var(--fs));border:1px solid var(--line);border-radius:10px;background:var(--subtle);padding:0 calc(16px*var(--fs))}
+.drawer:is([data-cols="2"],[data-cols="3"]) .d-main{padding-top:0}
+.d-rail{grid-area:rail;margin:calc(4px*var(--fs)) var(--gut) calc(18px*var(--fs));border:1px solid var(--line);border-radius:10px;background:var(--subtle);padding:0 calc(16px*var(--fs));display:flex;flex-direction:column}
+/* the timer card shows at the top of the rail but is tabbed after Details */
+.d-rail .tcard{order:-1}
 .d-feed{grid-area:feed;padding:calc(18px*var(--fs)) var(--gut) calc(24px*var(--fs));border-top:1px solid var(--line);background:var(--subtle);display:flex;flex-direction:column}
-.drawer[data-cols="2"] .d-body{grid-template-columns:minmax(0,1fr) calc(300px*var(--fs));grid-template-rows:auto auto 1fr;grid-template-areas:"top rail" "main rail" "feed rail"}
-.drawer[data-cols="3"] .d-body{grid-template-columns:minmax(0,1fr) calc(400px*var(--fs)) calc(300px*var(--fs));grid-template-rows:auto 1fr;grid-template-areas:"top feed rail" "main feed rail"}
+.drawer[data-cols="2"] .d-body{grid-template-columns:minmax(0,1fr) calc(300px*var(--fs));grid-template-rows:auto auto auto 1fr;grid-template-areas:"top rail" "desc rail" "main rail" "feed rail"}
+.drawer[data-cols="3"] .d-body{grid-template-columns:minmax(0,1fr) calc(400px*var(--fs)) calc(300px*var(--fs));grid-template-rows:auto auto 1fr;grid-template-areas:"top feed rail" "desc feed rail" "main feed rail"}
 .drawer:is([data-cols="2"],[data-cols="3"]) .d-rail{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--dh));overflow:auto;margin:0;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 calc(20px*var(--fs))}
 .drawer[data-cols="3"] .d-feed{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--dh));overflow:auto;border-top:0;border-left:1px solid var(--line);background:var(--surface);padding-top:calc(10px*var(--fs));padding-bottom:0}
 .drawer[data-cols="3"] .composer{position:sticky;bottom:0;background:var(--surface);padding-bottom:calc(16px*var(--fs))}
@@ -369,15 +381,16 @@ a.btn{text-decoration:none;color:inherit}.subs td{padding:5px 6px;border-bottom:
 @keyframes pop{from{opacity:0;transform:translateY(-4px)}}
 .dp-tabs{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line);background:var(--subtle)}
 .dp-tab{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;background:var(--surface);transition:.15s}
+.dp-tb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;text-align:left;cursor:pointer}
 .dp-tab:hover{border-color:var(--ab)}.dp-tab.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--at1)}
 .dp-x{margin-left:auto;border:0;background:var(--chip);border-radius:50%;width:18px;height:18px;line-height:16px;cursor:pointer;color:var(--mut);padding:0}.dp-x:hover{background:var(--red);color:#fff}
 .dp-body{display:grid;grid-template-columns:calc(190px*var(--fs)) 1fr}
 .dp-pre{border-right:1px solid var(--line);padding:6px}
-.dp-p{display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;cursor:pointer}.dp-p:hover{background:var(--at2)}.dp-p.on{background:var(--at1);color:var(--acc2);font-weight:600}
+.dp-p{display:flex;justify-content:space-between;width:100%;padding:8px 10px;border:0;background:transparent;text-align:left;border-radius:6px;cursor:pointer}.dp-p:hover{background:var(--at2)}.dp-p.on{background:var(--at1);color:var(--acc2);font-weight:600}
 .dp-cal{padding:10px 12px}.dp-h{display:flex;align-items:center;gap:2px;margin-bottom:6px}.dp-h .icon{font-size:calc(10px*var(--fs))}
 .dp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .dp-w{font-size:calc(11px*var(--fs));color:var(--mut);padding:4px 0}
-.dp-d{padding:6px 0;border-radius:7px;cursor:pointer;transition:background .1s}.dp-d:hover{background:var(--hover)}
+.dp-d{padding:6px 0;border:0;background:transparent;width:100%;border-radius:7px;cursor:pointer;transition:background .1s}.dp-d:focus-visible{outline-offset:-2px}.dp-d:hover{background:var(--hover)}
 .dp-d.oth{color:var(--oth)}.dp-d.tod{color:var(--acc2);font-weight:700;box-shadow:inset 0 0 0 1px var(--ab)}
 .dp-d.inr{background:var(--at2);border-radius:0}.dp-d.edge{background:var(--at6)}.dp-d.sel{background:var(--acc);color:var(--on-acc);font-weight:700}
 .dcell{border:1px solid transparent;background:transparent;border-radius:5px;padding:3px 6px;cursor:pointer;min-width:52px;text-align:left;transition:.15s}
@@ -547,7 +560,7 @@ body.rzing{cursor:col-resize;user-select:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="remt" aria-live="polite"></div>
 <div id="rp" role="dialog" aria-label="Task reminder"></div>
-<div id="dp"></div>
+<div id="dp" role="dialog" aria-label="Start and due date" onkeydown="dpKey(event)"></div>
 <div id="qk" hidden></div>
 <div id="boot"><div class="muted">Loading your workspace…</div></div>
 <div id="auth"><div class="auth-card"><div class="brand" style="padding:0 0 14px"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8.2V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>WorkTrack</div>
@@ -645,7 +658,7 @@ const S={
  auto:{on:true,from:'s1',to:'s2',rules:[{id:'r1',on:true,when:'start',from:'s1',to:'s2'},{id:'r4',on:false,when:'start',from:'s6',to:'s2'},{id:'r2',on:false,when:'pause',from:'s2',to:'s6'},{id:'r3',on:false,when:'daily',from:'',to:'s6'}],stopOn:false,stopAt:'19:00'},
  sbc:false,editTitle:null,reminders:[],rf:{title:'',note:'',at:null,repeat:'none',taskId:'',edit:null,anchor:null},rconf:null,remShowDone:false,remSound:true,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
- list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
+ list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,rules:[],group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
  report:{preset:'7d',from:'',to:'',unit:'',cust:null,mode:'task',expanded:{},toStatus:[],
    types:{status:true,comment_add:true,comment_edit:true,comment_delete:true,field:true,time:true,created:true}},
 };
@@ -745,9 +758,13 @@ function setField(id,f,v){const t=task(id),old=t[f];
   timerOnStatus(t,v);}
  else log(t,{type:'field',field:FIELD_LABEL[f]||f,from:fmtVal(f,old),to:fmtVal(f,v)});
  setTimeout(refresh,0);}
-function newTask(o){const t={id:nextId(),parentId:null,title:'Untitled task',desc:'',status:S.statuses[0].id,priority:'normal',
+function newTask(o){if(S.open&&S.fresh===S.open)dropIfUntouched();const t={id:nextId(),parentId:null,title:'Untitled task',desc:'',status:S.statuses[0].id,priority:'normal',
  project:S.list.project||S.projects[0],tags:[],url:'',start:'',due:today(),estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
- if(o)Object.assign(t,o);log(t,{type:'created'});S.tasks.push(t);openTask(t.id);refresh();setTimeout(()=>{const el=$('.d-title');if(el){el.focus();el.select();}},60);}
+ if(o)Object.assign(t,o);log(t,{type:'created'});S.tasks.push(t);openTask(t.id);S.fresh=t.id;refresh();const el=$('#drawer .d-title');if(el){el.focus();el.select();}}
+/* a task made with New task and closed before anything was changed is removed, so T then Esc leaves no "Untitled task" behind */
+function dropIfUntouched(){const id=S.fresh;S.fresh=null;const t=id&&task(id);if(!t)return false;
+ if(t.activity.length>1||t.parentId||kids(t).length||t.time.length||t.comments.length||relsOf(t).length||S.timer.taskId===id||S.reminders.some(r=>r.taskId===id))return false;
+ S.tasks=S.tasks.filter(x=>x!==t);flash(`Discarded ${id}: nothing was entered`);return true;}
 function addSubtask(pid){const el=$('#st-new'),v=el.value.trim();if(!v)return flash('Type a subtask name');const p=task(pid);
  const k={id:nextId(),parentId:pid,title:v,desc:'',status:S.statuses[0].id,priority:'normal',project:p.project,tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
  log(k,{type:'created'});S.tasks.push(k);log(p,{type:'field',field:'Subtasks',from:'',to:'Added '+k.id+' '+v});S.list.collapsed[pid]=false;refresh();setTimeout(()=>{const e=$('#st-new');e&&e.focus();},30);}
@@ -786,13 +803,17 @@ function setEntryNote(id,eid,v){task(id).time.find(e=>e.id===eid).note=v;schedul
 /* ---------- navigation ---------- */
 function go(v){S.view=v;sbMenu(false);render();}
 function sbMenu(o){const a=document.querySelector('.app');if(!a)return;a.classList.toggle('sbm',!!o);const b=$('.sb-menu');if(b)b.setAttribute('aria-expanded',String(!!o));if(o)setTimeout(()=>$('#sb a.on,#sb a')?.focus(),50);}
-function goProject(i){S.view='list';const p=S.projects[i],was=!S.list.view&&S.list.project===p;toAllTasks();S.list.project=was?'':p;savePrefs();render();}
+// A sidebar project click picks that one project (or clears it on a second click), replacing any multi-project or "is not" condition.
+const noProjectRule=()=>{S.list.rules=(S.list.rules||[]).filter(r=>r.f!=='project');};
+function goProject(i){S.view='list';const L=S.list,p=S.projects[i],was=!L.view&&L.project===p&&!(L.rules||[]).some(r=>r.f==='project');toAllTasks();noProjectRule();S.list.project=was?'':p;savePrefs();render();}
 /* focus goes into the drawer on open and back to what opened it on close */
 let D_RET=null,D_RET_ID=null;
-function openTask(id){if(!S.open){const ae=document.activeElement;D_RET=ae&&ae!==document.body&&!ae.closest('#drawer')?ae:null;D_RET_ID=id;}
+function openTask(id){if(S.open&&S.open!==id&&S.fresh===S.open&&dropIfUntouched()){scheduleSave();renderSidebar();}
+ if(!S.open){const ae=document.activeElement;D_RET=ae&&ae!==document.body&&!ae.closest('#drawer')?ae:null;D_RET_ID=id;}
  if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();
  const ae=document.activeElement;if(!ae||!ae.closest('#drawer'))$('#drawer').focus({preventScroll:true});}
-function closeTask(){const id=S.open;S.open=null;S.full=false;renderDrawer();if($('#listBody'))renderListBody();
+function closeTask(){const id=S.open;S.open=null;S.full=false;
+ if(S.fresh===id&&dropIfUntouched())refresh();else{S.fresh=null;renderDrawer();if($('#listBody'))renderListBody();}
  const el=D_RET&&D_RET.isConnected?D_RET:document.querySelector(`[data-open="${D_RET_ID||id}"],.kc[data-id="${D_RET_ID||id}"]`);D_RET=D_RET_ID=null;el&&el.focus({preventScroll:true});}
 function render(){renderSidebar();renderTop();renderMain();renderDrawer();scheduleSave();}
 function renderMain(){$('#content').classList.toggle('boardmode',S.view==='list'&&S.list.layout==='board');({list:renderList,reports:renderReports,settings:renderSettings,reminders:renderReminders})[S.view]();}
@@ -801,7 +822,7 @@ function refresh(){scheduleSave();renderSidebar();renderTop();if(S.view==='list'
 /* ---------- sidebar & top bar ---------- */
 function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err));document.querySelector('.app').classList.toggle('sbc',S.sbc);$('#sb').onclick=e=>{if(e.target.closest('a'))sbMenu(false);};
  $('#sb').innerHTML=`<div class="brand"><span class="logo">${MARK}<i class="ld ${tmCls()}"></i></span><span class="lbl">WorkTrack</span><button class="sb-tg" title="Collapse / expand sidebar" onclick="toggleSB()">${S.sbc?'»':'«'}</button></div>
- <a class="${v==='list'?'on':''}" title="Tasks" onclick="toAllTasks();S.list.project='';savePrefs();go('list')">${I.tasks}<span class="lbl">Tasks</span></a>
+ <a class="${v==='list'?'on':''}" title="Tasks" onclick="toAllTasks();S.list.project='';noProjectRule();savePrefs();go('list')">${I.tasks}<span class="lbl">Tasks</span></a>
  <a class="${v==='reminders'?'on':''}" title="Reminders" onclick="go('reminders')">${I.bell}<span class="lbl">Reminders</span>${remDueCount()?`<span class="cnt due">${remDueCount()}</span>`:''}</a>
  <a class="${v==='reports'?'on':''}" title="Reports" onclick="go('reports')">${I.chart}<span class="lbl">Reports</span></a>
  <a class="${v==='settings'?'on':''}" title="Settings" onclick="go('settings')">${I.gear}<span class="lbl">Settings</span></a>
@@ -828,27 +849,33 @@ function renderTop(){updateTab();const tm=S.timer;let h;
 const allTags=()=>[...new Set(S.tasks.flatMap(t=>t.tags))].sort();
 /* ---------- saved views (settings.auto.savedViews, synced) and filter chips ---------- */
 // A view stores these list settings. All tasks keeps its own copy in prefs (allState) while a saved view is open.
-const VIEW_KEYS=['q','status','priority','project','tag','due','showDone','group','sorts','subMode','layout'];
+// FILTER_DEF is the one list of filter keys and their empty values; rules holds the conditions the older keys can't (see setCond).
+const FILTER_DEF={q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,rules:[]};
+const filterDefaults=()=>JSON.parse(JSON.stringify(FILTER_DEF));
+const VIEW_KEYS=[...Object.keys(FILTER_DEF),'group','sorts','subMode','layout'];
 // Read without writing: an account with no views keeps no savedViews key, so loading never triggers a settings save.
 const svs=()=>Array.isArray(S.auto.savedViews)?S.auto.savedViews:[];
 // Apply fn to every stored list state (saved views and All tasks' copy), e.g. after a project rename.
 function eachState(fn){svs().forEach(x=>x.state&&fn(x.state));if(S.list.allState)fn(S.list.allState);}
 const svOf=id=>svs().find(x=>x.id===id);
-const viewState=(L=S.list)=>JSON.parse(JSON.stringify(Object.fromEntries(VIEW_KEYS.map(k=>[k,L[k]]))));
-const sameState=(a,b)=>JSON.stringify(viewState(a))===JSON.stringify(viewState({...viewState(S.list),...b}));
-const countFor=st=>filtered({...viewState(S.list),...st},1).length;
-function setState(st){const base={q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',layout:S.list.layout};
+// Draft conditions (an open chip with no value yet) are left out, so they neither save nor mark a view as changed.
+const viewState=(L=S.list)=>{const o=JSON.parse(JSON.stringify(Object.fromEntries(VIEW_KEYS.map(k=>[k,L[k]]))));o.rules=(Array.isArray(o.rules)?o.rules:[]).filter(ruleKeep);return o;};
+// A stored state can lack keys added later (rules); those read as empty filters, not as the open list's.
+const fullState=st=>({...viewState(S.list),...filterDefaults(),...st});
+const sameState=(a,b)=>JSON.stringify(viewState(a))===JSON.stringify(viewState(fullState(b)));
+const countFor=st=>filtered(fullState(st),1).length;
+function setState(st){const base={...filterDefaults(),group:'status',sorts:[],subMode:'nested',layout:S.list.layout};
  Object.assign(S.list,base,JSON.parse(JSON.stringify(st||{})));}
 function toAllTasks(){if(!S.list.view)return;S.list.view='';setState(S.list.allState);}
 function selectView(id){const L=S.list;if(id===L.view){render();return;}
  if(!L.view)L.allState=viewState();
  if(!id){toAllTasks();}else{const x=svOf(id);if(!x)return;L.view=id;setState(x.state);}
- VB.edit=null;PEND=null;cleanFilters();S.editTitle=null;render();}
+ VB.edit=null;PEND=null;OPENF=null;cleanFilters();S.editTitle=null;render();}
 const viewDirty=()=>{const x=S.list.view&&svOf(S.list.view);return !!x&&!sameState(S.list,x.state);};
-const hasFilters=(L=S.list)=>!!(L.q||L.status.length||L.priority.length||L.project||L.tag||L.due||!L.showDone);
+const hasFilters=(L=S.list)=>!!(L.q||L.status.length||L.priority.length||L.project||L.tag||L.due||!L.showDone||(L.rules||[]).some(ruleOn));
 const VB={edit:null,del:null};
 function saveView(){const x=svOf(S.list.view);if(!x)return;x.state=viewState();flash(`Saved “${x.name}”`);render();}
-function revertView(){const x=svOf(S.list.view);if(!x)return;setState(x.state);cleanFilters();render();}
+function revertView(){const x=svOf(S.list.view);if(!x)return;setState(x.state);PEND=null;OPENF=null;cleanFilters();render();}
 function newViewName(v){if(VB.edit!=='new')return;v=v.trim();if(!v){VB.edit=null;return renderViewBar();}
  if(svs().some(x=>x.name.toLowerCase()===v.toLowerCase())){flash(`A view called “${v}” already exists`);return;}
  const L=S.list;if(!L.view)L.allState=viewState();
@@ -878,39 +905,160 @@ function renderViewBar(){const el=$('#vbar');if(!el)return;const L=S.list,bd=L.l
    :hasFilters()?`<button class="btn sm ghost" onclick="vbEdit('new')">Save as view</button>`:''}
   <div class="seg2 lay" role="group" aria-label="Layout"><button class="${bd?'':'on'}" aria-pressed="${!bd}" onclick="setLayout('list')">${I.tasks} List</button><button class="${bd?'on':''}" aria-pressed="${bd}" onclick="setLayout('board')">${I.board} Board</button></div></div>`;
  if(VB.del&&!el.querySelector('.vb-more'))VB.del=null;else if(VB.del){const d=el.querySelector('.vb-more');if(d)d.open=true;}}
-// Filter chips. PEND is a field just picked from + Filter that has no value yet.
-let PEND=null;
-const DUE_OPTS=[['today','Due today'],['tilltoday','Due till today'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']];
-const FIELDS=[['status','Status'],['priority','Priority'],['project','Project'],['tag','Tag'],['due','Due date'],['closed','Closed tasks']];
-const fActive=f=>{const L=S.list;return f==='closed'?!L.showDone:Array.isArray(L[f])?L[f].length>0:!!L[f];};
-function chipVal(f){const L=S.list,nm=(arr,ids)=>ids.map(id=>(arr.find(x=>x.id===id)||{}).name).filter(Boolean);
- if(f==='status'||f==='priority'){const n=nm(f==='status'?S.statuses:S.priorities,L[f]);return n.length?(n.length>2?`${n.slice(0,2).join(', ')} +${n.length-2}`:n.join(', ')):'any';}
- if(f==='due')return (DUE_OPTS.find(x=>x[0]===L.due)||[0,'any'])[1];if(f==='closed')return 'hidden';return L[f]||'any';}
-function chipMenu(f){const L=S.list;
- if(f==='status'||f==='priority')return (f==='status'?S.statuses:S.priorities).map(o=>`<label><input type="checkbox" ${L[f].includes(o.id)?'checked':''} onchange="toggleF('${f}','${o.id}',this.checked)"><span class="dot" style="background:${o.color}"></span>${esc(o.name)}</label>`).join('');
- const one=(v,l,on)=>`<button class="mi ${on?'on':''}" onclick="setF('${f}',${JSON.stringify(v).replace(/"/g,'&quot;')})">${esc(l)}${on?' ✓':''}</button>`;
- if(f==='project')return S.projects.map(p=>one(p,p,L.project===p)).join('');
- if(f==='tag'){const g=allTags();return g.length?g.map(t=>one(t,t,L.tag===t)).join(''):'<div class="muted small" style="padding:6px 8px">No tags on any task yet.</div>';}
- if(f==='due')return DUE_OPTS.map(([v,l])=>one(v,l,L.due===v)).join('');
- return '';}
-function chipHTML(f){const lbl=FIELDS.find(x=>x[0]===f)[1],open=PEND===f;
- if(f==='closed')return `<span class="fchip"><span class="fc-s">${lbl} <b>hidden</b></span><button class="fx" aria-label="Show closed tasks" onclick="clearF('closed')">${I.x}</button></span>`;
- return `<span class="fchip"><details class="dd" ${open?'open':''} ontoggle="if(!this.open&&PEND==='${f}'){PEND=null;if(!fActive('${f}'))renderFilterChips();}"><summary class="fc-s" id="fc-${f}">${lbl} <b>${esc(chipVal(f))}</b></summary><div class="dd-menu">${chipMenu(f)}</div></details><button class="fx" aria-label="Remove ${lbl} filter" onclick="clearF('${f}')">${I.x}</button></span>`;}
-function renderFilterChips(){const el=$('#fchips');if(!el)return;const act=FIELDS.map(x=>x[0]).filter(f=>fActive(f)||PEND===f),rest=FIELDS.filter(([f])=>!act.includes(f));
- el.innerHTML=act.map(chipHTML).join('')+(rest.length?`<details class="dd fadd"><summary>${I.plus} Filter</summary><div class="dd-menu">${rest.map(([f,l])=>`<button class="mi" onclick="addF('${f}')">${f==='closed'?'Hide closed tasks':l}</button>`).join('')}</div></details>`:'')
+/* Filter conditions. Each field has at most one condition {f,op,v}. Status, Priority, Project, Tag and Due date keep their
+   original keys (status[], priority[], project, tag, due) whenever the condition fits them, so older copies of the page show
+   it the same; anything those keys can't hold (is not, several projects or tags, other fields) goes in rules[], which older
+   copies ignore, so they show more tasks, never fewer. A field is in one place or the other; if both, both apply. */
+const DATE_P={today:'Today',yesterday:'Yesterday',tomorrow:'Tomorrow',overdue:'Overdue',tilltoday:'Today or earlier',thisweek:'This week',lastweek:'Last week',nextweek:'Next week',week:'Next 7 days',last7:'Last 7 days',thismonth:'This month',lastmonth:'Last month',none:'No date',set:'Has a date'};
+const LIST_OPS={is:'is',not:'is not'},TEXT_OPS={has:'contains',nothas:'doesn’t contain'};
+const FDEF={
+ status:{l:'Status',k:'list',ops:LIST_OPS},priority:{l:'Priority',k:'list',ops:LIST_OPS},project:{l:'Project',k:'list',ops:LIST_OPS},
+ tag:{l:'Tag',k:'list',ops:{any:'has any of',all:'has all of',none:'has none of',empty:'has no tags'}},
+ due:{l:'Due date',k:'date',p:['today','tomorrow','overdue','tilltoday','thisweek','nextweek','week','thismonth','none','set']},
+ start:{l:'Start date',k:'date',p:['today','tilltoday','thisweek','lastweek','nextweek','thismonth','none','set']},
+ created:{l:'Created',k:'date',p:['today','yesterday','thisweek','lastweek','last7','thismonth','lastmonth'],older:1},
+ updated:{l:'Updated',k:'date',p:['today','yesterday','thisweek','last7','thismonth'],older:1},
+ worked:{l:'Worked on',k:'date',p:['today','yesterday','thisweek','lastweek','last7','thismonth','lastmonth']},
+ tracked:{l:'Time tracked',k:'num'},
+ title:{l:'Title',k:'text',ops:TEXT_OPS},desc:{l:'Description',k:'text',ops:{...TEXT_OPS,empty:'is empty'}},url:{l:'URL',k:'text',ops:{...TEXT_OPS,set:'is set',empty:'is empty'}},
+ level:{l:'Task level',k:'pick',p:{top:'Top-level tasks',sub:'Subtasks',parent:'Tasks with subtasks'}},
+ timer:{l:'Timer',k:'flag'},closed:{l:'Closed tasks',k:'flag'}};
+// + Filter menu order; each group is separated by a rule.
+const FORDER=[['status','priority','project','tag'],['due','start','created','updated'],['worked','tracked','timer'],['title','desc','url'],['level','closed']];
+const LEGACY=['status','priority','project','tag','due'],LEGACY_DUE=['today','tilltoday','overdue','week','none'];
+const defOp=f=>({status:'is',priority:'is',project:'is',tag:'any',title:'has',desc:'has',url:'has'})[f]||'';
+const listOpts=f=>f==='status'?S.statuses:f==='priority'?S.priorities:(f==='project'?S.projects:allTags()).map(x=>({id:x,name:x}));
+// A condition filters only once it is complete (a value picked, a number typed); until then it is a draft the open chip edits.
+function ruleOn(r){const d=r&&FDEF[r.f],v=r&&r.v;if(!d||r.f==='closed')return false;
+ switch(d.k){case 'list':return !!d.ops[r.op]&&(r.op==='empty'||Array.isArray(v)&&v.length>0);
+  case 'date':return r.op==='range'?Array.isArray(v)&&!!(v[0]||v[1]):r.op==='older'?v>0:d.p.includes(r.op);
+  case 'num':return r.op==='none'||r.op==='any'||((r.op==='gt'||r.op==='lt')&&v>0);
+  case 'text':return !!d.ops[r.op]&&(r.op==='set'||r.op==='empty'||(typeof v==='string'&&v.trim()!==''));
+  case 'pick':return r.op in d.p;case 'flag':return r.op==='on';}return false;}
+// Unknown fields (from a newer copy of the page) are kept as they are, and ignored when filtering.
+const ruleKeep=r=>!!r&&typeof r==='object'&&(!FDEF[r.f]||ruleOn(r));
+function condOf(f,L=S.list){const r=(L.rules||[]).find(x=>x.f===f);if(r)return r;
+ if((f==='status'||f==='priority')&&L[f].length)return {f,op:'is',v:[...L[f]]};
+ if(f==='project'&&L.project)return {f,op:'is',v:[L.project]};
+ if(f==='tag'&&L.tag)return {f,op:'any',v:[L.tag]};
+ if(f==='due'&&L.due)return {f,op:L.due};
+ if(f==='closed'&&!L.showDone)return {f,op:'on'};return null;}
+function setCond(f,c){const L=S.list;L.rules=(L.rules||[]).filter(x=>x.f!==f);
+ if(LEGACY.includes(f))L[f]=Array.isArray(L[f])?[]:'';
+ if(f==='closed'){L.showDone=!c;return;}if(!c)return;
+ const r={f,op:c.op},v=c.v;if(v!==undefined)r.v=Array.isArray(v)?[...v]:v;
+ if((f==='status'||f==='priority')&&r.op==='is'&&v&&v.length)L[f]=[...v];
+ else if(f==='project'&&r.op==='is'&&v&&v.length===1)L.project=v[0];
+ else if(f==='tag'&&r.op==='any'&&v&&v.length===1)L.tag=v[0];
+ else if(f==='due'&&LEGACY_DUE.includes(r.op))L.due=r.op;
+ else L.rules.push(r);}
+// Rewrite list values of field f in the open list and in every stored view state (fn returns the new value, or null to drop it).
+function mapRuleVals(f,fn){const go=x=>{if(Array.isArray(x.rules))x.rules.forEach(r=>{if(r.f===f&&Array.isArray(r.v))r.v=r.v.map(fn).filter(v=>v!=null);});};go(S.list);eachState(go);}
+// [from,to] as YYYY-MM-DD ('' = open end) for a date preset; weeks start on Monday, as in Reports.
+function dateSpan(op,v){const t0=sod(now()),D=n=>dstr(addDays(t0,n)),dow=(new Date(t0).getDay()+6)%7,d=new Date(t0),y=d.getFullYear(),m=d.getMonth(),M=(a,b)=>dstr(new Date(a,b,1)),E=(a,b)=>dstr(new Date(a,b+1,0));
+ switch(op){case 'today':return [D(0),D(0)];case 'yesterday':return [D(-1),D(-1)];case 'tomorrow':return [D(1),D(1)];
+  case 'tilltoday':return ['',D(0)];case 'overdue':return ['',D(-1)];case 'week':return [D(0),D(7)];case 'last7':return [D(-6),D(0)];
+  case 'thisweek':return [D(-dow),D(6-dow)];case 'lastweek':return [D(-dow-7),D(-dow-1)];case 'nextweek':return [D(7-dow),D(13-dow)];
+  case 'thismonth':return [M(y,m),E(y,m)];case 'lastmonth':return [M(y,m-1),E(y,m-1)];case 'older':return ['',D(-(+v||0))];
+  case 'range':{const a=(v&&v[0])||'',b=(v&&v[1])||'';return a&&b&&a>b?[b,a]:[a,b];}}return ['',''];}
+const inSpan=(d,[a,b])=>!!d&&(!a||d>=a)&&(!b||d<=b);
+function ruleMatch(t,r,L,par){const d=FDEF[r.f],v=r.v;
+ switch(d.k){
+  case 'list':{if(r.f==='tag'){const h=x=>t.tags.includes(x);return r.op==='empty'?!t.tags.length:r.op==='all'?v.every(h):r.op==='none'?!v.some(h):v.some(h);}
+   const has=v.includes(t[r.f]);return r.op==='not'?!has:has;}
+  case 'date':{if(r.f==='worked'){const [a,b]=dateSpan(r.op,v);return entries(t).some(e=>(!b||dstr(e.start)<=b)&&(!a||dstr(e.end)>=a));}
+   const x=r.f==='created'||r.f==='updated'?(t[r.f]?dstr(t[r.f]):''):(t[r.f]||'');
+   if(r.op==='none')return !x;if(r.op==='set')return !!x;if(r.op==='overdue'&&isDone(t))return false;return inSpan(x,dateSpan(r.op,v));}
+  case 'num':{const ms=L.subMode==='nested'&&!t.parentId?rollMs(t):taskMs(t);return r.op==='none'?ms<=0:r.op==='any'?ms>0:r.op==='gt'?ms>v*HOUR:ms<v*HOUR;}
+  case 'text':{const s=(t[r.f]||'').trim();if(r.op==='set')return !!s;if(r.op==='empty')return !s;const has=s.toLowerCase().includes(v.trim().toLowerCase());return r.op==='nothas'?!has:has;}
+  case 'pick':return r.op==='top'?!t.parentId:r.op==='sub'?!!t.parentId:par.has(t.id);
+  case 'flag':return S.timer.taskId===t.id&&!!S.timer.running;}return true;}
+
+// Filter chips. PEND is a field just picked from + Filter that has no condition yet; OPENF is the chip whose menu stays open across a redraw.
+let PEND=null,OPENF=null;
+const fActive=f=>{const c=condOf(f);return f==='closed'?!!c:!!c&&ruleOn(c);};
+const fShown=f=>fActive(f)||PEND===f||OPENF===f;
+const listName=(f,id)=>{const o=listOpts(f).find(x=>x.id===id);return o?o.name:id;};
+const fmtSpan=([a,b])=>a&&b?(a===b?fmtDate(a):`${fmtDate(a)} – ${fmtDate(b)}`):a?'from '+fmtDate(a):b?'until '+fmtDate(b):'any';
+const fmtH=h=>(+h).toLocaleString('en-GB',{maximumFractionDigits:2})+'h';
+// The chip's own text: "<field> <operator> <b>value</b>".
+function chipText(f){const d=FDEF[f],c=condOf(f),on=!!c&&ruleOn(c),B=s=>`<b>${esc(s)}</b>`;
+ if(f==='closed')return `${d.l} ${B('hidden')}`;if(f==='timer')return `${d.l} ${B('running')}`;
+ if(d.k==='list'){const op=c?c.op:defOp(f);if(op==='empty')return `${d.l} ${B('no tags')}`;
+  const n=(c&&c.v||[]).map(x=>listName(f,x)),val=n.length?(n.length>2?`${n.slice(0,2).join(', ')} +${n.length-2}`:n.join(', ')):'any';
+  const pre=op==='not'?' is not':f==='tag'&&(op!=='any'||n.length>1)?' '+d.ops[op].replace('has ',''):'';return `${d.l}${esc(pre)} ${B(val)}`;}
+ if(!on)return `${d.l} ${B('any')}`;
+ if(d.k==='date')return `${d.l} ${B(c.op==='range'?fmtSpan(dateSpan('range',c.v)):c.op==='older'?`${c.v}+ days ago`:DATE_P[c.op])}`;
+ if(d.k==='num')return `${d.l} ${B({none:'none',any:'some',gt:'over '+fmtH(c.v),lt:'under '+fmtH(c.v)}[c.op])}`;
+ if(d.k==='text')return c.op==='set'||c.op==='empty'?`${d.l} ${B(d.ops[c.op])}`:`${d.l} ${esc(d.ops[c.op])} ${B('“'+c.v.trim()+'”')}`;
+ if(d.k==='pick')return `${d.l} ${B(d.p[c.op])}`;return d.l;}
+// Plain-text name for screen readers ("Tag filter: Tag any of bug, ux"), decoded once from the chip's HTML.
+function chipLabel(f){const d=document.createElement('div');d.innerHTML=chipText(f);return `${FDEF[f].l} filter: ${d.textContent}`;}
+function chipMenu(f){const d=FDEF[f],c=condOf(f),op=c?c.op:defOp(f),v=c?c.v:undefined;
+ const opSel=d.ops?`<select class="fop" id="fop-${f}" aria-label="${d.l} condition" onchange="opF('${f}',this.value)">${Object.entries(d.ops).map(([k,l])=>`<option value="${k}" ${op===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`:'';
+ const pick=(k,l)=>`<button class="mi" aria-pressed="${op===k}" data-op="${k}" onclick="pickF('${f}','${k}')">${esc(l)}</button>`;
+ if(d.k==='list'){if(op==='empty')return opSel;const o=listOpts(f),sel=v||[];
+  return opSel+(o.length>7?`<input class="fq" id="fq-${f}" placeholder="Find ${d.l.toLowerCase()}…" aria-label="Find ${d.l.toLowerCase()}" autocomplete="off" oninput="fFind(this)" onkeydown="fFindKey(event)">`:'')
+   +`<div class="fopts">${o.length?o.map(x=>`<label><input type="checkbox" ${sel.includes(x.id)?'checked':''} data-v="${esc(x.id)}" onchange="tickF('${f}',this)">${x.color?`<span class="dot" style="background:${x.color}"></span>`:''}${esc(x.name)}</label>`).join(''):`<div class="muted small" style="padding:6px 8px">No ${f==='tag'?'tags on any task':'projects'} yet.</div>`}</div>`;}
+ if(d.k==='date'){const rg=op==='range'&&Array.isArray(v)?v:['',''];
+  return d.p.map(k=>pick(k,f==='due'&&k==='none'?'No due date':f==='due'&&k==='set'?'Has a due date':DATE_P[k])).join('')
+   +`<div class="frow"><label for="fa-${f}">From</label><input type="date" id="fa-${f}" value="${rg[0]||''}" onchange="rangeF('${f}')"></div><div class="frow"><label for="fb-${f}">To</label><input type="date" id="fb-${f}" value="${rg[1]||''}" onchange="rangeF('${f}')"></div>`
+   +(d.older?`<div class="frow"><input type="number" min="1" step="1" id="fn-${f}" value="${op==='older'?v:''}" aria-label="${d.l} at least this many days ago" oninput="numF('${f}','older',this.value)"><label for="fn-${f}">or more days ago</label></div>`:'');}
+ if(d.k==='num')return pick('none','No time tracked')+pick('any','Some time tracked')
+   +`<div class="frow"><label for="fgt-${f}">More than</label><input type="number" min="0" step="0.25" id="fgt-${f}" value="${op==='gt'?v:''}" oninput="numF('${f}','gt',this.value)"><span>h</span></div>`
+   +`<div class="frow"><label for="flt-${f}">Less than</label><input type="number" min="0" step="0.25" id="flt-${f}" value="${op==='lt'?v:''}" oninput="numF('${f}','lt',this.value)"><span>h</span></div>`;
+ if(d.k==='text')return opSel+(op==='set'||op==='empty'?'':`<input class="fq" id="ft-${f}" value="${esc(typeof v==='string'?v:'')}" placeholder="Text…" aria-label="${d.l} text" autocomplete="off" oninput="textF('${f}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();chipClose('${f}');}">`);
+ if(d.k==='pick')return Object.entries(d.p).map(([k,l])=>pick(k,l)).join('');return '';}
+function chipHTML(f){const d=FDEF[f];
+ if(d.k==='flag')return `<span class="fchip"><span class="fc-s">${chipText(f)}</span><button class="fx" aria-label="Remove ${d.l} filter" onclick="clearF('${f}')">${I.x}</button></span>`;
+ return `<span class="fchip"><details class="dd" ${OPENF===f||PEND===f?'open':''} ontoggle="chipToggle('${f}',this)" onkeydown="chipKey(event,'${f}')"><summary class="fc-s" id="fc-${f}" aria-label="${esc(chipLabel(f))}">${chipText(f)}</summary><div class="dd-menu fm" id="fm-${f}">${chipMenu(f)}</div></details><button class="fx" aria-label="Remove ${d.l} filter" onclick="clearF('${f}')">${I.x}</button></span>`;}
+function renderFilterChips(){const el=$('#fchips');if(!el)return;const all=FORDER.flat(),act=all.filter(fShown),rest=FORDER.map(g=>g.filter(f=>!act.includes(f))).filter(g=>g.length);
+ el.innerHTML=act.map(chipHTML).join('')+(rest.length?`<details class="dd fadd"><summary>${I.plus} Filter</summary><div class="dd-menu">${rest.map(g=>g.map(f=>`<button class="mi" onclick="addF('${f}')">${f==='closed'?'Hide closed tasks':f==='timer'?'Timer running':FDEF[f].l}</button>`).join('')).join('<hr class="fsep">')}</div></details>`:'')
   +(hasFilters()?`<button class="btn sm ghost" onclick="clearFilters()">Clear</button>`:'');}
-function addF(f){if(f==='closed'){S.list.showDone=false;return filtersChanged();}PEND=f;renderFilterChips();}
-function setF(f,v){S.list[f]=S.list[f]===v?'':v;PEND=null;if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
-function clearF(f){const L=S.list;if(f==='closed')L.showDone=true;else L[f]=Array.isArray(L[f])?[]:'';if(PEND===f)PEND=null;
- if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
+// After a change inside an open chip: update its text, the list and the Clear button, leaving the menu and focus where they are.
+function chipChanged(f){savePrefs();const s=$('#fc-'+f);if(s){s.innerHTML=chipText(f);s.setAttribute('aria-label',chipLabel(f));}
+ const fc=$('#fchips'),clr=fc&&fc.querySelector(':scope>.btn.ghost');if(fc&&!clr!==!hasFilters()){if(clr)clr.remove();else fc.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" onclick="clearFilters()">Clear</button>`);}
+ renderListBody();if(f==='project')renderSidebar();}
+// Redraw the chips with this one still open, then focus the control that had focus (by id) or the first one in its menu.
+function chipRedraw(f,focusId){OPENF=f;renderFilterChips();chipFocus(f,focusId);}
+function chipFocus(f,focusId){const m=$('#fm-'+f);if(!m)return;const el=(focusId&&$('#'+focusId))||$('#fq-'+f)||$('#ft-'+f)||m.querySelector('select,input,button');if(el)el.focus();}
+// A click anywhere outside the open chip forgets it before any onclick redraws the chips, so the redraw doesn't reopen it.
+document.addEventListener('click',e=>{const f=OPENF||PEND;if(!f)return;const m=$('#fm-'+f),s=$('#fc-'+f);if((m&&m.contains(e.target))||(s&&s.contains(e.target)))return;OPENF=null;PEND=null;},true);
+function chipClose(f){const s=$('#fc-'+f);if(!s)return;s.parentElement.open=false;s.focus();}
+function chipKey(e,f){if(e.key==='Escape'&&e.currentTarget.open){e.preventDefault();e.stopPropagation();chipClose(f);}}
+function chipToggle(f,el){if(el.open){OPENF=f;return;}if(OPENF===f)OPENF=null;if(PEND===f)PEND=null;
+ if(fActive(f)){const s=$('#fc-'+f);if(s)s.innerHTML=chipText(f);return;}
+ const had=el.contains(document.activeElement);
+ if((S.list.rules||[]).some(r=>r.f===f)){setCond(f,null);savePrefs();}renderFilterChips();
+ if(had&&!document.activeElement.closest('#fchips')){const n=$('#fchips .fadd summary');if(n)n.focus();}}
+function addF(f){PEND=null;if(FDEF[f].k==='flag'){setCond(f,{op:'on'});return filtersChanged();}PEND=f;OPENF=f;renderFilterChips();setTimeout(()=>chipFocus(f));}
+function opF(f,op){const c=condOf(f),k=FDEF[f].k;let v=c?c.v:undefined;
+ if(k==='list')v=op==='empty'?[]:(Array.isArray(v)?v:[]);if(k==='text')v=typeof v==='string'?v:'';
+ setCond(f,{op,v});chipChanged(f);chipRedraw(f,'fop-'+f);}
+function tickF(f,el){const c=condOf(f),op=c?c.op:defOp(f),v=new Set(c&&Array.isArray(c.v)?c.v:[]),x=el.dataset.v;el.checked?v.add(x):v.delete(x);
+ setCond(f,{op,v:[...v]});chipChanged(f);}
+// Presets toggle: picking the one already on clears the field.
+// Focus moves to the chip after the key that picked finishes: Enter on the chip itself would open it again.
+function pickF(f,op){const c=condOf(f),same=c&&c.op===op;setCond(f,same?null:{op});PEND=null;OPENF=null;filtersChanged();setTimeout(()=>($('#fc-'+f)||$('#fchips .fadd summary'))?.focus());}
+function markF(f,op){const m=$('#fm-'+f);if(!m)return;m.querySelectorAll('.mi[data-op]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.op===op)));
+ m.querySelectorAll('input[type=number]').forEach(i=>{if(i.id!==`f${op==='older'?'n':op}-${f}`)i.value='';});if(op!=='range')m.querySelectorAll('input[type=date]').forEach(i=>i.value='');}
+function rangeF(f){const a=$('#fa-'+f).value,b=$('#fb-'+f).value;setCond(f,a||b?{op:'range',v:[a,b]}:null);markF(f,'range');chipChanged(f);}
+function numF(f,op,val){const n=parseFloat(val);setCond(f,{op,v:n>0?(op==='older'?Math.round(n):n):0});markF(f,op);chipChanged(f);}
+function textF(f,val){const c=condOf(f);setCond(f,{op:c?c.op:defOp(f),v:val});chipChanged(f);}
+// Find box in long Project and Tag menus: hides options that don't match; Enter ticks the first one shown, ↓ moves into the list.
+function fFind(inp){const q=inp.value.trim().toLowerCase(),m=inp.closest('.fm');let n=0;
+ m.querySelectorAll('.fopts label').forEach(l=>{const ok=!q||l.textContent.toLowerCase().includes(q);l.hidden=!ok;n+=ok;});
+ let e=m.querySelector('.fopts .fnone');if(!n&&!e)m.querySelector('.fopts').insertAdjacentHTML('beforeend','<div class="fnone muted small" style="padding:6px 8px">No match</div>');else if(n&&e)e.remove();}
+function fFindKey(e){const first=e.target.closest('.fm').querySelector('.fopts label:not([hidden]) input');if(!first)return;
+ if(e.key==='Enter'){e.preventDefault();first.click();}else if(e.key==='ArrowDown'){e.preventDefault();first.focus();}}
+function clearF(f){if(PEND===f)PEND=null;if(OPENF===f)OPENF=null;setCond(f,null);filtersChanged();if(f==='project')renderSidebar();setTimeout(()=>$('#fchips .fadd summary')?.focus());}
 function filtersChanged(){savePrefs();renderFilterChips();renderListBody();}
-function toggleF(k,v,on){const a=S.list[k],i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1);savePrefs();
- const s=$('#fc-'+k);if(s)s.innerHTML=`${k==='status'?'Status':'Priority'} <b>${esc(chipVal(k))}</b>`;renderListBody();}
-function clearFilters(){Object.assign(S.list,{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true});PEND=null;savePrefs();render();}
-// Filters restored from the browser can name a status, priority, project or tag that is gone; drop those so they can't hide every task.
+function clearFilters(){Object.assign(S.list,filterDefaults());PEND=null;OPENF=null;savePrefs();render();}
+// Filters restored from the browser or a view can name a status, priority, project or tag that is gone; drop those so they can't hide every task.
 function cleanFilters(){const L=S.list,has=(a,v)=>a.some(x=>x.id===v);
  L.status=L.status.filter(v=>has(S.statuses,v));L.priority=L.priority.filter(v=>has(S.priorities,v));
  if(L.project&&!S.projects.includes(L.project))L.project='';if(L.tag&&!allTags().includes(L.tag))L.tag='';
+ L.rules=(Array.isArray(L.rules)?L.rules:[]).map(r=>{const d=r&&FDEF[r.f];if(!d||d.k!=='list'||!Array.isArray(r.v))return r;const ok=listOpts(r.f).map(o=>o.id);return {...r,v:r.v.filter(x=>ok.includes(x))};}).filter(ruleKeep);
  if(L.view&&!svOf(L.view)){L.view='';setState(L.allState);}savePrefs();}
 function renderList(){const L=S.list,bd=L.layout==='board';
  $('#content').innerHTML=`<div class="vbar" id="vbar"></div><div class="toolbar">
@@ -923,6 +1071,7 @@ function renderList(){const L=S.list,bd=L.layout==='board';
   <button class="btn primary" onclick="newTask()" title="Shortcut: T">+ New task <kbd>T</kbd></button></div><div id="listBody"></div>`;
  renderFilterChips();renderListBody();}
 function filtered(L=S.list,noSort){const q=(L.q||'').toLowerCase(),td=today(),wk=dstr(now()+7*DAY);
+ const rules=(Array.isArray(L.rules)?L.rules:[]).filter(ruleOn),par=rules.some(r=>r.f==='level'&&r.op==='parent')?new Set(S.tasks.map(t=>t.parentId).filter(Boolean)):null;
  const arr=S.tasks.filter(t=>{
   if(q&&!(t.id+' '+t.title+' '+t.desc+' '+t.tags.join(' ')+' '+t.url).toLowerCase().includes(q))return false;
   if(L.status.length&&!L.status.includes(t.status))return false;
@@ -934,7 +1083,8 @@ function filtered(L=S.list,noSort){const q=(L.q||'').toLowerCase(),td=today(),wk
   if(L.due==='overdue'&&!(t.due&&t.due<td&&!isDone(t)))return false;
   if(L.due==='week'&&!(t.due&&t.due>=td&&t.due<=wk))return false;
   if(L.due==='none'&&t.due)return false;
-  if(!L.showDone&&isDone(t))return false;return true;});
+  if(!L.showDone&&isDone(t))return false;
+  for(const r of rules)if(!ruleMatch(t,r,L,par))return false;return true;});
  return noSort?arr:sortArr(arr);}
 function sortArr(arr){const L=S.list,sorts=L.sorts.length?L.sorts:[{k:'updated',dir:-1}];
  const val=(t,k)=>{switch(k){case 'status':return S.statuses.findIndex(s=>s.id===t.status);case 'priority':return t.priority==='none'?null:-pr(t.priority).rank;
@@ -1155,22 +1305,19 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
   </div></div>`).join('')||'<div class="muted" style="padding:10px 0">No comments yet.</div>';
  const acts=[...t.activity].sort((a,b)=>b.at-a.at).map(e=>`<div class="act"><span class="ei ${e.type}"></span><div><b>You</b> ${evText(e)}</div><span class="when" title="${new Date(e.at).toLocaleString()}">${fmtDT(e.at)}</span></div>`).join('');
  const dueOver=t.due&&t.due<today()&&!isDone(t);
- d.innerHTML=`<div class="d-head"><div class="d-crumbs"><span class="muted cx">${esc(t.project)}</span><span class="muted">/</span>${par?`<a class="lk" href="#${par.id}" title="${esc(par.title)}" onclick="event.preventDefault();openTask('${par.id}')"><span>${par.id}</span><span class="cx">${esc(trunc(par.title,32))}</span></a><span class="muted">›</span>`:''}<b>${t.id}</b></div><span class="sp"></span>
+ /* the header comes last in the markup (shown on top with CSS order), so the first Tab in the panel reaches the task name, not Delete */
+ const head=`<div class="d-head"><div class="d-crumbs"><span class="muted cx">${esc(t.project)}</span><span class="muted">/</span>${par?`<a class="lk" href="#${par.id}" title="${esc(par.title)}" onclick="event.preventDefault();openTask('${par.id}')"><span>${par.id}</span><span class="cx">${esc(trunc(par.title,32))}</span></a><span class="muted">›</span>`:''}<b>${t.id}</b></div><span class="sp"></span>
   <button class="icon ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" aria-label="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Click again to delete${ks.length?` (+${ks.length} subtask${ks.length>1?'s':''})`:''}`:I.trash}</button>
   <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" aria-label="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
-  <button class="icon" title="Close (Esc)" aria-label="Close" onclick="closeTask()">${I.x}</button></div>
- <div class="d-body">
+  <button class="icon" title="Close (Esc) · Ctrl/⌘+Enter saves and closes, add Shift to start another task" aria-label="Close" onclick="closeTask()">${I.x}</button></div>`;
+ /* markup order is the Tab order: name, URL, description, details, timer, then the rest. Grid areas keep the columns where they were. */
+ d.innerHTML=`<div class="d-body">
  <div class="d-top">
   <textarea class="d-title" data-f="title" rows="1" placeholder="Task name" aria-label="Task name" oninput="fitTitle(this)" onchange="setField('${t.id}','title',this.value.replace(/\\s*\\n\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">${esc(t.title)}</textarea>
-  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" aria-label="Task URL" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
+  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" aria-label="Task URL" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=desc]').focus();}">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
  </div>
+ <div class="d-desc"><div class="sec"><h2 class="sec-h">Description</h2><textarea class="desc" data-f="desc" aria-label="Description" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div></div>
  <aside class="d-rail" aria-label="Task details">
-  <div class="rail-sec tcard ${mine?(tm.running?'run':'paused'):''}">
-   <div class="tc-l muted small">${mine?`<span class="pulse"></span>${tm.running?'Tracking now':'Paused'}`:'Time tracked'}</div>
-   <div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div>
-   ${ks.length?`<div class="muted small"><b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> including subtasks</div>`:''}
-   <div class="tc-btns">${btns}</div>${other}
-  </div>
   <div class="rail-sec"><h2 class="rail-h">Details</h2><div class="props">
    <span class="pl">Status</span><div class="pv">${statusSelect(t).replace('<select','<select data-f="status" aria-label="Status"')}</div>
    <span class="pl">Priority</span><div class="pv">${prioritySelect(t).replace('<select','<select data-f="priority" aria-label="Priority"')}</div>
@@ -1180,10 +1327,15 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    <span class="pl">Due date</span><div class="pv"><button class="dbtn ${dueOver?'overdue':''}" data-dp data-f="ddue" aria-label="Due date" onclick="openDP(event,'${t.id}','due')">${I.cal} ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}${dueOver?'<span class="od-tag">Overdue</span>':''}</button></div>
    ${remField(t)}
   </div></div>
+  <div class="rail-sec tcard ${mine?(tm.running?'run':'paused'):''}">
+   <div class="tc-l muted small">${mine?`<span class="pulse"></span>${tm.running?'Tracking now':'Paused'}`:'Time tracked'}</div>
+   <div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div>
+   ${ks.length?`<div class="muted small"><b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> including subtasks</div>`:''}
+   <div class="tc-btns">${btns}</div>${other}
+  </div>
   <div class="rail-sec meta small"><span>Created</span><span>${fmtDT(t.created)}</span><span>Updated</span><span>${fmtDT(t.updated)}</span></div>
  </aside>
  <div class="d-main">
-  <div class="sec"><h2 class="sec-h">Description</h2><textarea class="desc" data-f="desc" aria-label="Description" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
   ${t.parentId?'':`<div class="sec" id="subs-sec"><h2 class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</h2>
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--acc)"></i></div>
    <table class="subs subs-k"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm"><button class="rowlink" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm" title="${k.comments.length} comment${k.comments.length>1?'s':''}">${I.cmt}${k.comments.length}<span class="sr-only"> comment${k.comments.length>1?'s':''}</span></span>`:''}</button></td><td>${statusSelect(k).replace('<select',`<select aria-label="Status of ${k.id}"`)}</td><td>${prioritySelect(k).replace('<select',`<select aria-label="Priority of ${k.id}"`)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?(k.due<today()&&!isDone(k)?`${I.alert}<span class="sr-only">Overdue, due </span>`:'')+fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
@@ -1201,7 +1353,7 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  </div>
  <section class="d-feed" aria-label="Comments and activity"><div class="tabs"><button aria-pressed="${S.tab==='comments'}" class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button aria-pressed="${S.tab==='activity'}" class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
   ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" aria-label="New comment" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
- </section></div>`;}
+ </section></div>${head}`;}
 
 /* ---------- reports ---------- */
 let lastEvs=[];
@@ -1312,8 +1464,8 @@ function moveStatus(i,d){const a=S.statuses,j=i+d;[a[i],a[j]]=[a[j],a[i]];render
 function addStatus(){const n=$('#ns-name').value.trim();if(!n)return flash('Enter a status name');S.statuses.push({id:nid('s'),name:n,color:$('#ns-color').value,done:false});render();flash('Status added');}
 function delStatus(i){const s=S.statuses[i];if(S.statuses.length<2)return;if(S.confirm!=='st'+s.id){S.confirm='st'+s.id;renderSettings();return;}
  const fb=S.statuses.find(x=>x.id!==s.id);S.tasks.filter(t=>t.status===s.id).forEach(t=>{log(t,{type:'status',from:s.id,to:fb.id});t.status=fb.id;});
- S.statuses.splice(i,1);S.list.status=S.list.status.filter(x=>x!==s.id);eachState(x=>{if(Array.isArray(x.status))x.status=x.status.filter(y=>y!==s.id);});savePrefs();S.confirm=null;render();}
-function renameProject(i,v){v=v.trim();if(!v)return render();const o=S.projects[i];S.projects[i]=v;if(S.views[o]){S.views[v]=S.views[o];delete S.views[o];}S.tasks.forEach(t=>{if(t.project===o)t.project=v;});if(S.list.project===o){S.list.project=v;savePrefs();}eachState(x=>{if(x.project===o)x.project=v;});savePrefs();render();}
+ S.statuses.splice(i,1);S.list.status=S.list.status.filter(x=>x!==s.id);eachState(x=>{if(Array.isArray(x.status))x.status=x.status.filter(y=>y!==s.id);});mapRuleVals('status',x=>x===s.id?null:x);savePrefs();S.confirm=null;render();}
+function renameProject(i,v){v=v.trim();if(!v)return render();const o=S.projects[i];S.projects[i]=v;if(S.views[o]){S.views[v]=S.views[o];delete S.views[o];}S.tasks.forEach(t=>{if(t.project===o)t.project=v;});if(S.list.project===o){S.list.project=v;savePrefs();}eachState(x=>{if(x.project===o)x.project=v;});mapRuleVals('project',x=>x===o?v:x);savePrefs();render();}
 function addProject(){const v=$('#np').value.trim();if(!v)return;S.projects.push(v);render();}
 function renderSettings(){
  $('#content').innerHTML=`<div class="settings">
@@ -1331,7 +1483,7 @@ function renderSettings(){
  ${autoCard()}
  <div class="card"><h3>Saved views</h3><div class="muted" style="margin-bottom:8px">Views are saved filter, grouping, sort and layout sets, shown as tabs on Tasks and in the sidebar. Make one on Tasks with <b>+ View</b>.</div>
   ${svs().length?`<table class="stbl"><tbody>${svs().map(x=>{const arm=S.confirm==='sv'+x.id;return `<tr><td style="width:60%"><a class="lk" onclick="S.view='list';selectView('${x.id}')">${esc(x.name)}</a></td><td class="muted num">${(n=>n+' task'+(n===1?'':'s'))(countFor(x.state))}</td><td style="text-align:right"><button class="btn sm ${arm?'primary':'danger'}" onclick="armDelView('${x.id}')">${arm?'Confirm delete':'Delete'}</button></td></tr>`;}).join('')}</tbody></table>`:'<div class="muted">No saved views yet.</div>'}</div>
- <div class="card"><h3>Projects / Lists</h3><table class="stbl"><tbody>${S.projects.map((p,i)=>{const n=S.tasks.filter(t=>t.project===p).length;return `<tr><td style="width:60%"><input class="inp" style="width:100%" value="${esc(p)}" onchange="renameProject(${i},this.value)"></td><td class="muted">${n} tasks</td><td>${n?'':`<button class="btn sm danger" onclick="const gone=S.projects.splice(${i},1)[0];eachState(x=>{if(x.project===gone)x.project='';});cleanFilters();render()">Delete</button>`}</td></tr>`;}).join('')}</tbody></table>
+ <div class="card"><h3>Projects / Lists</h3><table class="stbl"><tbody>${S.projects.map((p,i)=>{const n=S.tasks.filter(t=>t.project===p).length;return `<tr><td style="width:60%"><input class="inp" style="width:100%" value="${esc(p)}" onchange="renameProject(${i},this.value)"></td><td class="muted">${n} tasks</td><td>${n?'':`<button class="btn sm danger" onclick="const gone=S.projects.splice(${i},1)[0];eachState(x=>{if(x.project===gone)x.project='';});mapRuleVals('project',x=>x===gone?null:x);cleanFilters();render()">Delete</button>`}</td></tr>`;}).join('')}</tbody></table>
   <div class="row"><input id="np" class="inp" placeholder="New project"><button class="btn primary" onclick="addProject()">+ Add project</button></div></div>
  <div class="card"><h3>Data & account</h3><div class="muted" style="margin-bottom:8px">Signed in as <b>${esc(SY.user?SY.user.email:'')}</b>. Everything saves automatically to your Supabase database.</div>
   <div class="row"><button class="btn" onclick="exportJSON()">${I.dl} Export JSON backup</button><button class="btn ${S.confirm==='all'?'primary':'danger'}" onclick="deleteAllTasks()">${S.confirm==='all'?'Click again to delete all '+S.tasks.length+' tasks':'Delete all tasks'}</button><button class="btn" onclick="signOut()">Sign out</button></div></div>
@@ -1503,7 +1655,12 @@ function qkRun(k,open){const x=qkItems().filter(y=>!y.h)[k];if(!x)return;qkClose
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.app.sbm')){sbMenu(false);return;}const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
  if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){if(qkReady()){e.preventDefault();$('#qk').hidden?qkOpen():qkClose();}return;}
  if(!$('#qk').hidden)return;
- if(e.key==='Escape'){if(RMP){closeRP();return;}if(DP){closeDP();return;}if(S.open&&typing&&document.activeElement.closest('#drawer')){document.activeElement.blur();$('#drawer').focus({preventScroll:true});return;}if(S.open&&!typing)closeTask();return;}
+ if(e.key==='Escape'){if(RMP){closeRP();return;}if(DP){closeDP(true);return;}if(S.open&&typing&&document.activeElement.closest('#drawer')){document.activeElement.blur();$('#drawer').focus({preventScroll:true});return;}if(S.open&&!typing)closeTask();return;}
+ /* Ctrl/⌘+Enter in the task panel: save (blur commits the field) and close; with Shift, start another task. The comment box keeps it for sending. */
+ if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!e.altKey&&S.open&&!DP&&!RMP){const ae=document.activeElement;
+  if(ae&&ae!==document.body&&!ae.closest('#drawer'))return;if(ae&&ae.closest('.composer,.cmt'))return;
+  e.preventDefault();if(ae&&ae!==document.body&&ae.id!=='drawer')ae.blur();closeTask();if(e.shiftKey&&SY.user)newTask();return;}
+ if(document.activeElement.closest('#dp,#rp'))return;
  if((e.key==='t'||e.key==='T')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&S.view==='list'&&SY.user&&$('#auth').style.display!=='grid'){e.preventDefault();newTask();}
  if((e.key==='r'||e.key==='R')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&SY.user&&$('#auth').style.display!=='grid'){e.preventDefault();remNew();}});
 /* ---------- reminders (fire while WorkTrack is open in any tab; missed ones show when it next opens) ---------- */
@@ -1701,38 +1858,56 @@ const wkShort=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short
 function dpPresets(){const t0=sod(now()),d=new Date(t0).getDay(),D=n=>dstr(t0+n*DAY);
  const toSat=(6-d+7)%7,toMon=((1-d+7)%7)||7,wkend=d===0?0:toSat;
  return [['Today',D(0)],['Tomorrow',D(1)],['This weekend',D(wkend)],['Next week',D(toMon)],['Next weekend',D(wkend+7)],['2 weeks',D(14)],['4 weeks',D(28)]];}
-function openDP(ev,id,which){ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),t=task(id),v=t[which]||t.start||t.due||today();
- const m=new Date(v+'T00:00');m.setDate(1);DP={id,which,month:m.getTime(),r};renderDP();}
-function closeDP(){DP=null;const el=$('#dp');el.style.display='none';el.innerHTML='';}
+/* keyboard: opening moves focus to the selected day; arrows move by day or week, Page Up/Down by month, Enter picks,
+   Esc closes and Tab past the last control closes and moves on to the next field (focus goes back by selector, as the opener is rebuilt) */
+function openDP(ev,id,which){ev.stopPropagation();const b=ev.currentTarget,r=b.getBoundingClientRect(),t=task(id),v=t[which]||t.start||t.due||today();
+ const m=new Date(v+'T00:00');m.setDate(1);
+ DP={id,which,month:m.getTime(),r,foc:t[which]||today(),ret:b.dataset.f?`#drawer [data-f="${b.dataset.f}"]`:`.dcell[data-dpk="${id}:${which}"]`};renderDP('day');}
+function dpRet(){const s=DP&&DP.ret;return s&&document.querySelector(s);}
+function closeDP(back){const b=back&&dpRet();DP=null;const el=$('#dp');el.style.display='none';el.innerHTML='';if(b)b.focus({preventScroll:true});return b;}
 function dpMonth(n){const m=new Date(DP.month);m.setMonth(m.getMonth()+n);DP.month=m.getTime();renderDP();}
-function dpToday(){const m=new Date(sod(now()));m.setDate(1);DP.month=m.getTime();renderDP();}
-function dpTab(w,ev){ev&&ev.stopPropagation();DP.which=w;renderDP();}
-function dpPick(v){const {id,which}=DP;setField(id,which,v);if(which==='start')DP.which='due';
- const d=new Date(v+'T00:00');d.setDate(1);DP.month=d.getTime();setTimeout(renderDP,0);}
+function dpToday(){const m=new Date(sod(now()));m.setDate(1);DP.month=m.getTime();DP.foc=today();renderDP();}
+function dpTab(w,ev){ev&&ev.stopPropagation();DP.which=w;const v=task(DP.id)[w];if(v){DP.foc=v;const m=new Date(v+'T00:00');m.setDate(1);DP.month=m.getTime();}renderDP();}
+function dpPick(v){const {id,which}=DP;setField(id,which,v);DP.foc=v;
+ if(which==='start'){DP.which='due';const d=task(id).due;if(d)DP.foc=d;}
+ const d=new Date(DP.foc+'T00:00');d.setDate(1);DP.month=d.getTime();setTimeout(()=>renderDP('day'),0);}
 function dpClear(w,ev){ev.stopPropagation();setField(DP.id,w,'');DP.which=w;renderDP();}
-function renderDP(){const el=$('#dp');if(!DP)return;if(!task(DP.id))return closeDP();const t=task(DP.id),cur=t[DP.which],td=today();
- const tab=w=>`<div class="dp-tab ${DP.which===w?'on':''}" onclick="dpTab('${w}',event)">📅 <span class="${t[w]?'':'muted'}">${t[w]?fmtDateLong(t[w]):(w==='start'?'Start date':'Due date')}</span>${t[w]?`<button class="dp-x" title="Clear" onclick="dpClear('${w}',event)">×</button>`:''}</div>`;
- const pres=dpPresets().map(([l,v])=>{const diff=(new Date(v+'T00:00')-new Date(td+'T00:00'))/DAY;
-  return `<div class="dp-p ${cur===v?'on':''}" onclick="dpPick('${v}')"><span>${l}</span><span class="muted">${diff<7?wkShort(v):fmtDate(v)}</span></div>`;}).join('');
+function dpKey(e){if(!DP)return;const el=$('#dp'),f=[...el.querySelectorAll('button')].filter(b=>b.tabIndex>=0);
+ if(e.key==='Tab'){const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&i===0){e.preventDefault();closeDP(true);}
+  else if(!e.shiftKey&&i===f.length-1){e.preventDefault();const b=closeDP(true);if(b){const all=[...(b.closest('#drawer')||document).querySelectorAll(FOC)].filter(x=>x.tabIndex>=0&&!x.disabled&&x.offsetParent!==null),n=all[all.indexOf(b)+1];n&&n.focus();}}
+  return;}
+ const v=document.activeElement&&document.activeElement.dataset.v;if(!v)return;
+ const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];let d=new Date(v+'T00:00');
+ if(step)d.setDate(d.getDate()+step);else if(e.key==='PageUp'||e.key==='PageDown')d.setMonth(d.getMonth()+(e.key==='PageUp'?-1:1));else return;
+ e.preventDefault();DP.foc=dstr(d.getTime());const m=new Date(d);m.setDate(1);DP.month=m.getTime();renderDP('day');}
+// focus: 'day' puts it on the focused day; otherwise a control that had focus keeps it across the re-render
+function renderDP(focus){const el=$('#dp');if(!DP)return;if(!task(DP.id))return closeDP();const t=task(DP.id),cur=t[DP.which],td=today();
+ const had=el.contains(document.activeElement)&&document.activeElement.dataset.k;if(!focus&&had)focus=had;
+ const tab=w=>`<div class="dp-tab ${DP.which===w?'on':''}" onclick="dpTab('${w}',event)"><button type="button" class="dp-tb" data-k="tab-${w}" aria-pressed="${DP.which===w}">📅 <span class="${t[w]?'':'muted'}">${t[w]?fmtDateLong(t[w]):(w==='start'?'Start date':'Due date')}</span></button>${t[w]?`<button type="button" class="dp-x" data-k="x-${w}" title="Clear" aria-label="Clear ${w==='start'?'start':'due'} date" onclick="dpClear('${w}',event)">×</button>`:''}</div>`;
+ const pres=dpPresets().map(([l,v],i)=>{const diff=(new Date(v+'T00:00')-new Date(td+'T00:00'))/DAY;
+  return `<button type="button" class="dp-p ${cur===v?'on':''}" data-k="p${i}" onclick="dpPick('${v}')"><span>${l}</span><span class="muted">${diff<7?wkShort(v):fmtDate(v)}</span></button>`;}).join('');
  const m=new Date(DP.month),first=new Date(m);first.setDate(1-m.getDay());
+ const ym=dstr(m.getTime()).slice(0,7),foc=DP.foc&&DP.foc.slice(0,7)===ym?DP.foc:dstr(m.getTime());
  let cells='';for(let i=0;i<42;i++){const d=new Date(first);d.setDate(first.getDate()+i);const v=dstr(d.getTime());
   const cls=[d.getMonth()!==m.getMonth()?'oth':'',v===td?'tod':'',v===cur?'sel':'',(t.start&&t.due&&v>t.start&&v<t.due)?'inr':'',(v===t.start||v===t.due)&&v!==cur?'edge':''].join(' ');
-  cells+=`<div class="dp-d ${cls}" onclick="dpPick('${v}')">${d.getDate()}</div>`;}
+  cells+=`<button type="button" class="dp-d ${cls}" data-k="day" data-v="${v}" tabindex="${v===foc?0:-1}" aria-label="${fmtDateLong(v)}" aria-pressed="${v===cur}" ${v===td?'aria-current="date"':''} onclick="dpPick('${v}')">${d.getDate()}</button>`;}
  el.innerHTML=`<div class="dp-tabs">${tab('start')}${tab('due')}</div><div class="dp-body"><div class="dp-pre">${pres}</div>
-  <div class="dp-cal"><div class="dp-h"><b>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><span class="sp"></span><button class="btn ghost sm" onclick="dpToday()">Today</button><button class="icon" onclick="dpMonth(-1)">▲</button><button class="icon" onclick="dpMonth(1)">▼</button></div>
-  <div class="dp-g">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="dp-w">${x}</div>`).join('')}${cells}</div></div></div>
+  <div class="dp-cal"><div class="dp-h"><b>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><span class="sp"></span><button type="button" class="btn ghost sm" data-k="today" onclick="dpToday()">Today</button><button type="button" class="icon" data-k="prev" aria-label="Previous month" onclick="dpMonth(-1)">▲</button><button type="button" class="icon" data-k="next" aria-label="Next month" onclick="dpMonth(1)">▼</button></div>
+  <div class="dp-g">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="dp-w" aria-hidden="true">${x}</div>`).join('')}${cells}</div></div></div>
  ${t.start&&t.due&&t.due<t.start?'<div class="dp-foot"><b class="small" style="color:var(--red-tx)">Due date is before the start date</b></div>':''}`;
  el.style.display='block';const W=el.offsetWidth,H=el.offsetHeight,r=DP.r;
  el.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';
- el.style.top=(r.bottom+6+H>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';}
+ el.style.top=(r.bottom+6+H>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';
+ if(focus){const x=(focus==='day'?el.querySelector('.dp-d[tabindex="0"]'):el.querySelector(`[data-k="${focus}"]`))||el.querySelector(`[data-k="tab-${DP.which}"]`);x&&x.focus({preventScroll:true});}}
 function dateCell(t,w){const v=t[w],od=w==='due'&&v&&v<today()&&!isDone(t),tdy=w==='due'&&v===today()&&!isDone(t);
- return `<button class="dcell ${od?'overdue':''} ${tdy?'duetoday':''}" data-dp onclick="openDP(event,'${t.id}','${w}')">${v?fmtDate(v):'<span class="ph">📅</span>'}</button>`;}
+ return `<button class="dcell ${od?'overdue':''} ${tdy?'duetoday':''}" data-dp data-dpk="${t.id}:${w}" onclick="openDP(event,'${t.id}','${w}')">${v?fmtDate(v):'<span class="ph">📅</span>'}</button>`;}
 /* ---------- inline title edit ---------- */
 function editTitle(ev,id){ev.stopPropagation();S.editTitle=id;renderListBody();const el=$('#te-'+id);if(el){el.focus();el.select();}}
 function commitTitle(id,v){if(S.editTitle!==id)return;S.editTitle=null;const t=task(id);if(v.trim()&&v.trim()!==t.title)setField(id,'title',v);else renderListBody();}
 /* ---------- prefs (per browser) ---------- */
 // Per-browser view preferences, filters included. Filters are checked against the loaded data by cleanFilters().
-const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','view','allState'];
+const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','rules','view','allState'];
 function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs,remSound:S.remSound};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
 function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;if(p.remSound!=null)S.remSound=p.remSound;
  PREF_KEYS.forEach(k=>{if(p[k]!=null&&Array.isArray(p[k])===Array.isArray(d[k])&&typeof p[k]===typeof d[k])S.list[k]=p[k];});}catch(e){}applyAppearance();}
