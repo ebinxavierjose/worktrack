@@ -7,7 +7,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
 ## What it does
 
 - **Tasks:** subtasks, priorities, projects, tags, start and due dates, estimates, a description and a URL. Comments and an activity history are kept on each task.
-- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips; save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account. Delete a view from its ⋯ menu, from the trash button on its sidebar row, or under Settings → Saved views.
+- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips: each picks a field, a condition (is, is not, has any/all/none of, contains, a date preset or range, more or less than N hours) and its values. Save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account. Delete a view from its ⋯ menu, from the trash button on its sidebar row, or under Settings → Saved views.
 - **Relationships:** link tasks as *Related to*, *Blocks* or *Waiting on*. You can also move a task under a parent or back to the top level. A task waiting on an open task shows a **Blocked** tag.
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
@@ -66,6 +66,27 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-08: Filters with conditions, dates and more fields (`task-view-layout`)
+- **Several values and "is not".** Project and Tag now take several values, like Status and Priority. Status, Priority and Project can be **is** or **is not**. Tag can be **has any of**, **has all of**, **has none of** or **has no tags**. The condition is a menu at the top of each chip.
+- **Dates.** Due date gains Tomorrow, This week, Next week, This month, Has a due date and a **From / To** range. New date filters: **Start date**, **Created**, **Updated** and **Worked on** (time logged in that period, for timesheets). Created and Updated also take "**N or more days ago**", to find work nobody has touched. Weeks start on Monday, as in Reports.
+- **Time tracked:** none, some, more than or less than a number of hours. In nested mode a parent counts its subtasks' time too, as the Tracked column does.
+- **Text:** **Title**, **Description** and **URL** contain or don't contain some text. URL can also be set or empty, and Description empty.
+- **Task level** (top-level tasks, subtasks, tasks with subtasks) and **Timer running**.
+- **Find box** in the Project and Tag menus once they list more than 7 values: type to narrow, Enter ticks the first match, ↓ moves into the list.
+- **+ Filter** lists the fields in groups. Esc closes a chip and returns to it. Closing a chip with nothing picked removes it.
+- Clicking a project in the sidebar still shows just that project, replacing a several-project or "is not" Project filter.
+- Filters are now remembered across a refresh in this browser for all of the above, and a saved view keeps them.
+- The Overdue preset still leaves out closed tasks; the other date presets don't.
+- **Stored:** a view's `state` (and the `wt-prefs` browser copy) gains `rules: [{ f, op, v }]`, for example `{ f: 'project', op: 'not', v: ['Mobile App'] }` or `{ f: 'updated', op: 'older', v: 14 }`. A filter that fits the original keys (statuses or priorities "is", one project, one tag "has any of", the five original Due presets) is still written to `status`, `priority`, `project`, `tag` or `due`. `rules` holds only what those keys can't. So an older copy of the page shows that view the same way, or with the new conditions left out (more tasks, never an empty list). An older copy that re-saves such a view drops its `rules`. Renaming or deleting a project or status updates `rules` in every view, as it does the original keys. `wt` doesn't read saved views, and it keeps `settings.auto` as it is.
+
+### 2026-12-08: Filling in a task from the keyboard (`task-view-layout`)
+- **Tab order in the task panel** now follows how you fill in a task: name → URL → description → Status, Priority, Project, Tags, dates, Reminder → **Start timer** → subtasks, relationships, time log → comments → the header buttons (Delete, Expand, Close). Before, Tab went from the URL straight to Start timer, so a stray Space could start the timer and stop the one running on another task. On wide screens nothing moves; in the narrow one-column layout the description now sits above the details card.
+- **Delete is no longer the first stop.** The first Tab in an opened task, and Tab after Esc in a field, now reach the task name instead of Delete task, so Tab, Enter, Enter can't delete a task by accident.
+- **Enter in the URL field** moves to the description (Enter in the name already moved to the URL). Before, it dropped focus onto the page.
+- **The date picker works from the keyboard.** Enter on Start or Due date opens it on the selected day. ←/→ move a day, ↑/↓ a week, Page Up/Down a month, and Enter picks. Esc closes it and returns to the date field. Tab past the calendar closes it and moves on to the next field. Mouse use is unchanged.
+- **New tasks:** a task made with **New task** or **T** and closed before anything was entered is removed, with a note saying so, instead of staying as "Untitled task". **Ctrl/⌘ Enter** saves the field you're in and closes the task; **Ctrl/⌘ Shift Enter** also starts another one. In the comment box Ctrl/⌘ Enter still sends the comment.
+- Nothing is stored differently.
 
 ### 2026-12-03: Task drawer layout in the new look (`task-view-layout` merged with main)
 - The roomier drawer and its keyboard and screen-reader access now use the new ink-blue look, Fira fonts and timer colours (green running, amber paused on the timer card).
@@ -136,7 +157,7 @@ Add an entry here with every change: the date, what changed for users, and anyth
 - All tasks remembers its own filters while you're in a saved view. On All tasks, **Save as view** appears once a filter is set.
 - **Filter chips** replace the five filter dropdowns and the Show closed checkbox. **+ Filter** adds Status, Priority, Project, Tag, Due date or Hide closed tasks; each chip opens to edit and ✕ removes it.
 - Saved views also appear in the sidebar under **Views**, and in the quick switcher as "Open view: …".
-- **Stored as** `settings.auto.savedViews` = `[{ id, name, state: { q, status, priority, project, tag, due, showDone, group, sorts, subMode, layout } }]`, synced with your account. Older copies of the page and `wt` keep the key when they save. The open view and All tasks' filters are kept per browser in `wt-prefs` (`view`, `allState`).
+- **Stored as** `settings.auto.savedViews` = `[{ id, name, state: { q, status, priority, project, tag, due, showDone, group, sorts, subMode, layout } }]` (`rules` added 2026-12-08, see above), synced with your account. Older copies of the page and `wt` keep the key when they save. The open view and All tasks' filters are kept per browser in `wt-prefs` (`view`, `allState`).
 ### 2026-12-01: One reminder per task, set from the task panel (`task-reminder`)
 - The task drawer's Reminders section is replaced by a **Reminder** field under the dates. It opens a picker with due-date presets, quick times, a custom date and time, repeat and a note, plus Update and Remove. **R** in an open task opens it.
 - A task now has at most one pending reminder. Setting another (from the panel or the Reminders page) replaces it; the Reminders page says so before you save.
