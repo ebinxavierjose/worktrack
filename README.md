@@ -210,7 +210,7 @@ Add an entry here with every change: the date, what changed for users, and anyth
 - Board layout for Tasks: columns follow the list's grouping (status by default), and you drag cards between them.
 
 ### 2026-12-01: `wt` command-line client (PR #1)
-- `cli/`: list, show, add, status, comment, log and time from the terminal.
+- `cli/`: list, search, show, add, edit, status, comment (add, edit, delete), log (add, edit, delete), timer, link, delete, tags and estimates, reminders and time reports from the terminal.
 
 ### 2026-11-30: First version
 - Single-page app with tasks, list view, timer, reports and settings, backed by Supabase.
