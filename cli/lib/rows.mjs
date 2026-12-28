@@ -297,7 +297,7 @@ export function remindersOnClose(reminders, taskId, now) {
     .map((r) => ({ id: r.id, patch: { status: 'done', done_at: iso(now) } }));
 }
 
-// ---- Reminders (app: the "reminders" block of index.html). Functions take rows as stored (snake_case) and return
+// ---- Reminders (app: js/features/reminders.js). Functions take rows as stored (snake_case) and return
 // patches/rows to write; `now` is always passed in. Activity is logged only where the app logs it.
 const MIN = 60000, HOUR = 3600000, DAY = 86400000;
 export const REPEATS = ['none', 'daily', 'weekdays', 'weekly', 'monthly'];

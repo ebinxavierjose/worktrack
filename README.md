@@ -1,6 +1,6 @@
 # WorkTrack
 
-A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`), and the page runs straight from GitHub Pages.
+A personal task and time tracker in one page. You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`), and the page runs straight from GitHub Pages.
 
 `cli/` holds `wt`, a command-line client that reads and writes the same tables. See [cli/README.md](cli/README.md).
 
@@ -63,9 +63,30 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 
 **Stored in** the `reminders` table (create it once with [`reminders.sql`](reminders.sql)): `remind_at` is the scheduled time (the next occurrence for repeats), `snooze_until` overrides it while snoozed, `anchor = 'due'` with `anchor_days` / `anchor_time` links it to the task's due date, `fired_at` is when it last notified. If the table is missing, the rest of the app works as before and the Reminders page says how to add it.
 
+## Code layout
+
+There is no build step: `index.html` loads these files directly, and pushing to `main` publishes them.
+
+| Path | What it holds |
+|---|---|
+| `index.html` | Page skeleton, the Supabase library and the list of files to load |
+| `css/app.css` | All styles |
+| `js/core/` | Helpers, state, time math, changes to tasks, navigation, browser preferences |
+| `js/features/` | Timer and status rules, saved views, filters, reminders, sample data |
+| `js/views/` | Sidebar and top bar, list, board, task drawer, reports, settings |
+| `js/ui/` | Quick switcher and keyboard shortcuts, date picker, dropdowns, inline title edit |
+| `js/sync.js` | Supabase sign-in, loading and saving |
+| `js/main.js` | Startup |
+
+The scripts share one global scope, so names must be unique across files. **Order matters in `index.html`:** code that runs while a file loads can only use files listed above it. Code inside functions can use any file. Add a `<script>` tag for each new file, and keep `main.js` last.
+
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-28: `index.html` split into separate files (`split-index-html`)
+- The styles and scripts moved out of `index.html` into `css/` and `js/`. See **Code layout** above. The code itself is unchanged, and so is how the app looks and works.
+- No storage change.
 
 ### 2026-12-28: No more blank page when the CDN refuses a request
 - The Supabase library now falls back to unpkg when jsDelivr doesn't serve it. Both copies are checked against the same hash.
