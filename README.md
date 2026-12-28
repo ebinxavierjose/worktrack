@@ -67,6 +67,11 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-28: No more blank page when the CDN refuses a request
+- The Supabase library now falls back to unpkg when jsDelivr doesn't serve it. Both copies are checked against the same hash.
+- If neither loads, the page says so and offers a reload, instead of staying blank.
+- No storage change.
+
 ### 2026-12-08: Filters with conditions, dates and more fields (`task-view-layout`)
 - **Several values and "is not".** Project and Tag now take several values, like Status and Priority. Status, Priority and Project can be **is** or **is not**. Tag can be **has any of**, **has all of**, **has none of** or **has no tags**. The condition is a menu at the top of each chip.
 - **Dates.** Due date gains Tomorrow, This week, Next week, This month, Has a due date and a **From / To** range. New date filters: **Start date**, **Created**, **Updated** and **Worked on** (time logged in that period, for timesheets). Created and Updated also take "**N or more days ago**", to find work nobody has touched. Weeks start on Monday, as in Reports.
