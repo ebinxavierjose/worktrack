@@ -1,0 +1,1 @@
+document.addEventListener('click',e=>{if(!document.contains(e.target))return;/* the click re-rendered its menu (e.g. + Filter): leave the new one open */document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});

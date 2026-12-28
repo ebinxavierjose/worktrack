@@ -312,7 +312,7 @@ function fieldOpts(o) {
   };
 }
 
-// ---- wt remind (app: the reminders block of index.html) ----
+// ---- wt remind (app: js/features/reminders.js) ----
 const REM_MISSING = 'the reminders table is missing — run reminders.sql (repo root) in Supabase → SQL Editor, then retry';
 // All reminder rows (optionally narrowed). Unlike pendingReminders, a missing table is an error here.
 async function remRows(build = (q) => q) {

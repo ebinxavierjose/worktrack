@@ -119,7 +119,7 @@ Reminders add two more things to know:
 
 ## Keeping it in sync with the app
 
-`lib/rows.mjs` mirrors the row shapes and rules in `index.html`: `snapshot()` / `loadAll()`, `nextId()`,
+`lib/rows.mjs` mirrors the row shapes and rules in the web app's `js/` files: `snapshot()` / `loadAll()`, `nextId()`,
 `log()`, the timer and status rules, the relationship rows, and the reminder rules (`setTaskRem`, `remDone`, `remSnooze`,
 `remReopen`, `remSave`, `nextRepeat`, `fmtWhen`). If those change, update it there.
 `npm test` checks the row builders, the timer and rule logic, the reminder rules (repeats, snooze, replace, edit) and how relationships are read back.
